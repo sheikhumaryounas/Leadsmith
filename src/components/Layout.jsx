@@ -54,6 +54,7 @@ export function Layout() {
   const hot = { needsYou: true };
   return (
     <div className={`app ${mini ? 'mini' : ''}`}>
+      <a className="skip" href="#main">Skip to content</a>
       <aside className="side" aria-label="Sidebar">
         <div className="side-head">
           <div className="brand">
@@ -88,7 +89,7 @@ export function Layout() {
           </div>
         </div>
       </aside>
-      <main className="main"><div className="wrap"><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
+      <main className="main" id="main" tabIndex={-1}><div className="wrap"><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
       {adding && <NewEnquiryModal onClose={() => setAdding(false)} onCreated={(e) => { setAdding(false); refreshCounts(); navigate(`/enquiries/${e.id}`); }} />}
       {keys && (
         <Modal title="Keyboard shortcuts" icon="kbd" onClose={() => setKeys(false)}>

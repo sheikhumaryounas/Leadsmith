@@ -44,7 +44,7 @@ export function Login() {
           <div><label htmlFor="li-email">Email</label><input id="li-email" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required /></div>
           <div><label htmlFor="li-pw">Password</label><input id="li-pw" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required /></div>
           {error && <div className="err" role="alert">{error}</div>}
-          <button className="btn btn-accent" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+          <button className="btn btn-accent" disabled={busy} aria-busy={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
         </form>
         <p className="auth-alt">New to Leadsmith? <Link to="/signup">Create an account</Link></p>
         {import.meta.env.DEV && (
@@ -71,7 +71,7 @@ export function Signup() {
           <div><label htmlFor="su-email">Email</label><input id="su-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required /></div>
           <div><label htmlFor="su-pw">Password</label><input id="su-pw" type="password" autoComplete="new-password" minLength={8} value={f.password} onChange={set('password')} required /><span className="hint">At least 8 characters.</span></div>
           {error && <div className="err" role="alert">{error}</div>}
-          <button className="btn btn-accent" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
+          <button className="btn btn-accent" disabled={busy} aria-busy={busy}>{busy ? 'Creating…' : 'Create account'}</button>
         </form>
         <p className="auth-alt">Already have an account? <Link to="/login">Log in</Link></p>
       </div>
@@ -104,7 +104,7 @@ export function AcceptInvite() {
               <div><label htmlFor="ai-name">Your name</label><input id="ai-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={120} required /></div>
               <div><label htmlFor="ai-pw">Choose a password</label><input id="ai-pw" type="password" autoComplete="new-password" minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required /></div>
               {error && <div className="err" role="alert">{error}</div>}
-              <button className="btn btn-accent" disabled={busy}>{busy ? 'Joining…' : 'Join'}</button>
+              <button className="btn btn-accent" disabled={busy} aria-busy={busy}>{busy ? 'Joining…' : 'Join'}</button>
             </form>
           </>
         )}

@@ -76,9 +76,9 @@ export function JobDetail() {
     if (out) { setData(out); refreshCounts(); }
   };
   const action = !office ? null
-    : j.state === 'dep' ? <button className="btn btn-accent" disabled={!!busy} onClick={() => step('deposit-paid', `Deposit recorded for ${j.number}.`)}>Record deposit paid</button>
-    : j.state === 'work' ? <button className="btn btn-accent" disabled={!!busy} onClick={() => step('fitted', `${j.number} marked as fitted. The balance invoice is ready.`)}>Mark as fitted</button>
-    : j.state === 'fitted' ? <button className="btn btn-accent" disabled={!!busy} onClick={() => step('paid', `${j.number} is paid in full.`)}>Record balance paid</button>
+    : j.state === 'dep' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('deposit-paid', `Deposit recorded for ${j.number}.`)}>Record deposit paid</button>
+    : j.state === 'work' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('fitted', `${j.number} marked as fitted. The balance invoice is ready.`)}>Mark as fitted</button>
+    : j.state === 'fitted' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('paid', `${j.number} is paid in full.`)}>Record balance paid</button>
     : <span className="pill p-paid"><Icon name="check" />Completed</span>;
   const share = async () => {
     const text = `${j.number} · ${j.title}\n${j.customer}, ${j.site}\n${j.specs.map((x) => `${x.k}: ${x.v}`).join('\n')}\nAccess: ${j.access || 'Not recorded'}`;

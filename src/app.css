@@ -23,7 +23,7 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .mail-edit{display:block}
 .inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-.kv-input{width:100%;box-sizing:border-box;height:40px;border:1px solid var(--line-2);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+.kv-input{width:100%;box-sizing:border-box;height:40px;border:1px solid var(--field-line);border-radius:8px;padding:0 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .answers{display:grid;gap:12px;margin-top:12px}
 .answers label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
 .answers small{display:block;color:var(--ink-3);font-size:12px;margin-bottom:8px}
@@ -85,3 +85,33 @@
 .toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#f08a52;transform-origin:left;animation:countdown linear forwards}
 @keyframes countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.sk,.toast-check circle,.toast-check path,.toast-bar,.toast-ring{animation:none!important;stroke-dashoffset:0}}
+
+/* Accessibility: skip link, field errors, busy buttons, touch targets */
+.skip{position:fixed;left:16px;top:-64px;z-index:100;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;font-weight:600;text-decoration:none;transition:top 150ms var(--ease)}
+.skip:focus{top:16px}
+.err{display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:var(--red);font-weight:500;font-size:13px}
+.err svg{width:16px;height:16px;flex:none;margin-top:2px}
+[aria-invalid="true"]{border-color:var(--red)!important}
+[aria-invalid="true"]:focus-visible{outline-color:var(--red)}
+.money:has([aria-invalid="true"]){border-color:var(--red)}
+.btn[aria-busy="true"]{cursor:progress}
+.btn[aria-busy="true"]::before{content:"";width:14px;height:14px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.btn[aria-busy="true"] svg{display:none}
+.field-hint{display:block;font-size:12px;color:var(--ink-3);margin-top:4px}
+@media (pointer:coarse){
+  .btn,.btn-sm,.chip,.seg button,.add-btn,.attach,.weeknav button{min-height:44px}
+  .btn-sm{padding-inline:16px;font-size:13px}
+  .nav .nav-btn,.nav button{min-height:44px;min-width:44px}
+  .collapse,.logout{width:44px;height:44px}
+  .search,.inp,.inline-sel,.kv-input,.days input,.fl input,.fl select,.form input,.form select{height:44px;font-size:16px}
+  .form textarea,.fl textarea,.notes-ta,.mail-edit{font-size:16px}
+  .area{min-height:44px;padding-right:0}
+  .area button{width:44px;height:44px}
+  .link,.back,.linkbtn{min-height:44px;display:inline-flex;align-items:center}
+  .whob,.mails summary{min-height:44px;justify-content:center}
+  .tv summary{padding-block:12px}
+  .checks label{min-height:44px}
+  .switch{position:relative}
+  .switch::before{content:"";position:absolute;inset:-9px -4px}
+}
+#main:focus{outline:none}

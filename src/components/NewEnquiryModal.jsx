@@ -34,7 +34,7 @@ export function NewEnquiryModal({ onClose, onCreated }) {
       onClose={onClose}
       footer={<>
         <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-        <button className="btn btn-accent" form="new-enquiry" type="submit" disabled={busy}>{busy ? 'Adding…' : 'Add enquiry'}</button>
+        <button className="btn btn-accent" form="new-enquiry" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Adding…' : 'Add enquiry'}</button>
       </>}
     >
       <form className="form" id="new-enquiry" onSubmit={submit}>

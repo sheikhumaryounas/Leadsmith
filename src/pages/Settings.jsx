@@ -194,7 +194,7 @@ export default function Settings() {
     <>
       <div className="ph-head">
         <div><h1>Settings</h1><p className="lede">How Leadsmith runs for {business.name}</p></div>
-        <div className="btnrow"><span className="muted" style={{ fontSize: 13 }}>{dirty ? 'You have unsaved changes' : 'All changes saved'}</span><button className="btn btn-accent btn-lg" disabled={!dirty || saving} onClick={save}>{saving ? 'Saving…' : 'Save changes'}</button></div>
+        <div className="btnrow"><span className="muted" style={{ fontSize: 13 }}>{dirty ? 'You have unsaved changes' : 'All changes saved'}</span><button className="btn btn-accent btn-lg" disabled={!dirty || saving} aria-busy={saving} onClick={save}>{saving ? 'Saving…' : 'Save changes'}</button></div>
       </div>
       <div className="set-wrap">
         <nav className="set-nav" aria-label="Settings sections">

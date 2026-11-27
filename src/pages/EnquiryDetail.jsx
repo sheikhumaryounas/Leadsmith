@@ -98,7 +98,7 @@ function DraftCard({ e, act, busy, toast }) {
             <span className="muted">Editing your reply</span>
             <div className="btnrow">
               <button className="btn btn-ghost" onClick={() => { setEditing(false); setText(e.draft.text); }}>Cancel</button>
-              <button className="btn btn-accent" disabled={busy === 'save'} onClick={async () => { if (await act('save', 'draft', { text }, 'Reply updated.')) setEditing(false); }}><Icon name="check" />Save</button>
+              <button className="btn btn-accent" disabled={busy === 'save'} aria-busy={busy === 'save'} onClick={async () => { if (await act('save', 'draft', { text }, 'Reply updated.')) setEditing(false); }}><Icon name="check" />Save</button>
             </div>
           </>
         ) : (
@@ -107,7 +107,7 @@ function DraftCard({ e, act, busy, toast }) {
               <button className="btn btn-ghost" onClick={() => { setText(e.draft.text); setEditing(true); }}><Icon name="pencil" />Edit</button>
               <button className="btn btn-ghost" onClick={copy}><Icon name="copy" />Copy</button>
             </div>
-            <button className="btn btn-accent" disabled={busy === 'approve'} onClick={() => act('approve', 'approve', {}, (o) => sentMessage(`Questions sent to ${first(e.name)}.`, o))}><Icon name="send" />Approve and send</button>
+            <button className="btn btn-accent" disabled={busy === 'approve'} aria-busy={busy === 'approve'} onClick={() => act('approve', 'approve', {}, (o) => sentMessage(`Questions sent to ${first(e.name)}.`, o))}><Icon name="send" />Approve and send</button>
           </>
         )}
       </div>
@@ -134,7 +134,7 @@ function WaitingCard({ e, act, busy }) {
           </div>
         ))}
         <div className="actfoot" style={{ marginTop: 4 }}>
-          <button type="button" className="btn btn-ghost" disabled={busy === 'nudge'} onClick={() => act('nudge', 'nudge', {}, (o) => sentMessage(`Nudge sent to ${first(e.name)}.`, o))}><Icon name="send" />Send a nudge now</button>
+          <button type="button" className="btn btn-ghost" disabled={busy === 'nudge'} aria-busy={busy === 'nudge'} onClick={() => act('nudge', 'nudge', {}, (o) => sentMessage(`Nudge sent to ${first(e.name)}.`, o))}><Icon name="send" />Send a nudge now</button>
           <button className="btn btn-accent" disabled={!filled || busy === 'details'}><Icon name="check" />Save {filled ? plural(filled, 'answer') : 'answers'}</button>
         </div>
       </form>
@@ -186,7 +186,7 @@ function PriceCard({ e, act, busy, business }) {
       <div className="mailbody">{`Hi ${who(e)},\n\nThanks for sending the details over. The price for ${desc} is ${p ? gbp(p) : '£[your price]'}${vat}. ${depLine}\n\nThe full quotation is attached. Any questions, just reply to this email.`}</div>
       <div className="sendbar">
         <span>The quote PDF is attached. Check-ins go out on day {s.followUpDays.join(', ').replace(/, (\d+)$/, ' and $1')}.</span>
-        <button className="btn btn-accent" disabled={busy === 'quote'} onClick={send}><Icon name="send" />Send quote to {who(e)}</button>
+        <button className="btn btn-accent" disabled={busy === 'quote'} aria-busy={busy === 'quote'} onClick={send}><Icon name="send" />Send quote to {who(e)}</button>
       </div>
     </section>
   );
@@ -200,7 +200,7 @@ function QuotedCard({ e, act, busy, business, open }) {
   const closeBtns = (
     <div className="btnrow">
       <button className="btn btn-danger" onClick={() => open('lost')}>Mark as lost</button>
-      <button className="btn btn-green" disabled={busy === 'won'} onClick={() => open('won')}><Icon name="check" />Mark as won</button>
+      <button className="btn btn-green" disabled={busy === 'won'} aria-busy={busy === 'won'} onClick={() => open('won')}><Icon name="check" />Mark as won</button>
     </div>
   );
   if (replied) {
@@ -235,12 +235,12 @@ function QuotedCard({ e, act, busy, business, open }) {
       <div className="actfoot">
         <div className="btnrow">
           {e.followUps.sent < days.length && !e.customerReply?.text && (
-            <button className="btn btn-ghost btn-sm" disabled={busy === 'pause'} onClick={() => { const was = e.followUps.paused; act('pause', `followups/${was ? 'resume' : 'pause'}`, {}, () => ({ message: was ? 'Check-ins resumed.' : 'Check-ins paused.', action: { label: 'Undo', onClick: () => act('pause', `followups/${was ? 'pause' : 'resume'}`, {}, was ? 'Check-ins paused again.' : 'Check-ins running again.') } })); }}>
+            <button className="btn btn-ghost btn-sm" disabled={busy === 'pause'} aria-busy={busy === 'pause'} onClick={() => { const was = e.followUps.paused; act('pause', `followups/${was ? 'resume' : 'pause'}`, {}, () => ({ message: was ? 'Check-ins resumed.' : 'Check-ins paused.', action: { label: 'Undo', onClick: () => act('pause', `followups/${was ? 'pause' : 'resume'}`, {}, was ? 'Check-ins paused again.' : 'Check-ins running again.') } })); }}>
               <Icon name={e.followUps.paused ? 'play' : 'pause'} />{e.followUps.paused ? 'Resume' : 'Pause'}
             </button>
           )}
           {e.followUps.sent < days.length && !stopped && (
-            <button className="btn btn-ghost btn-sm" disabled={busy === 'send'} onClick={() => act('send', 'followups/send', {}, (o) => sentMessage(`Day ${days[e.followUps.sent]} check-in sent.`, o))}><Icon name="send" />Send next now</button>
+            <button className="btn btn-ghost btn-sm" disabled={busy === 'send'} aria-busy={busy === 'send'} onClick={() => act('send', 'followups/send', {}, (o) => sentMessage(`Day ${days[e.followUps.sent]} check-in sent.`, o))}><Icon name="send" />Send next now</button>
           )}
           {!e.customerReply?.text && <button className="btn btn-ghost btn-sm" onClick={() => open('log')}><Icon name="reply" />Add {n}’s reply</button>}
           {pdf}
@@ -268,7 +268,7 @@ function LostModal({ e, onClose, submit, busy }) {
   return (
     <Modal title={`Mark ${e.name} as lost`} onClose={onClose} footer={<>
       <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-      <button className="btn btn-danger" disabled={busy} onClick={() => submit(reason)}>Mark as lost</button>
+      <button className="btn btn-danger" disabled={busy} aria-busy={busy} onClick={() => submit(reason)}>Mark as lost</button>
     </>}>
       <div className="form">
         <p className="muted" style={{ margin: 0 }}>Pick a reason. It shows up in your weekly report so you can see where jobs go.</p>

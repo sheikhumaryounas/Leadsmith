@@ -88,11 +88,11 @@ export function FollowUps() {
               <div className="btnrow">
                 {e.customerReply?.text && !e.customerReply.answered && <button className="btn btn-accent btn-sm" onClick={() => navigate(`/enquiries/${e.id}`)}>Read reply</button>}
                 {e.followUps.sent < days.length && !e.customerReply?.text && (
-                  <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} onClick={() => { const was = e.followUps.paused; act(e, `followups/${was ? 'resume' : 'pause'}`, () => ({ message: was ? `Check-ins resumed for ${who(e)}.` : `Check-ins paused for ${who(e)}.`, action: { label: 'Undo', onClick: () => act({ ...e, followUps: { ...e.followUps, paused: !was } }, `followups/${was ? 'pause' : 'resume'}`, 'Undone.') } })); }}>
+                  <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} aria-busy={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} onClick={() => { const was = e.followUps.paused; act(e, `followups/${was ? 'resume' : 'pause'}`, () => ({ message: was ? `Check-ins resumed for ${who(e)}.` : `Check-ins paused for ${who(e)}.`, action: { label: 'Undo', onClick: () => act({ ...e, followUps: { ...e.followUps, paused: !was } }, `followups/${was ? 'pause' : 'resume'}`, 'Undone.') } })); }}>
                     <Icon name={e.followUps.paused ? 'play' : 'pause'} />{e.followUps.paused ? 'Resume' : 'Pause'}
                   </button>
                 )}
-                {e.followUps.sent < days.length && !stopped && <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/send`} onClick={() => act(e, 'followups/send', `Check-in sent to ${who(e)}.`)}><Icon name="send" />Send now</button>}
+                {e.followUps.sent < days.length && !stopped && <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/send`} aria-busy={busy === `${e.id}followups/send`} onClick={() => act(e, 'followups/send', `Check-in sent to ${who(e)}.`)}><Icon name="send" />Send now</button>}
                 <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/enquiries/${e.id}`)}>Open</button>
               </div>
               <div className="msg">
