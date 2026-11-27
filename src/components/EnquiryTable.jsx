@@ -33,23 +33,23 @@ export function EnquiryTable({ rows, showCame = false }) {
   const open = (e) => navigate(`/enquiries/${e.id}`);
   return (
     <div className="tbl-wrap">
-      <table>
+      <table className="rtable has-av">
         <thead>
           <tr><th>Customer</th><th>Status</th><th>Next step</th>{showCame && <th>Came in</th>}<th className="r">Value</th></tr>
         </thead>
         <tbody>
           {rows.map((e) => (
             <tr key={e.id} data-go tabIndex={0} onClick={() => open(e)} onKeyDown={(ev) => ev.key === 'Enter' && open(e)}>
-              <td>
+              <td className="t-main">
                 <div className="who-cell">
                   <Avatar name={e.name} size="sm" />
                   <div><span className="nm">{e.name}</span><span className="sub">{e.job}{e.town ? ` · ${e.town}` : ''}</span></div>
                 </div>
               </td>
-              <td><StagePill stage={e.stage} /></td>
-              <td className="muted">{nextShort(e)}</td>
-              {showCame && <td>{fRel(e.createdAt)}<span className="sub">{e.channel}</span></td>}
-              <td className="r"><span className="val">{gbp(e.value)}</span>{!e.quote?.price && <span className="sub">estimate</span>}</td>
+              <td className="t-meta"><StagePill stage={e.stage} /></td>
+              <td className="muted t-meta">{nextShort(e)}</td>
+              {showCame && <td className="t-hide">{fRel(e.createdAt)}<span className="sub">{e.channel}</span></td>}
+              <td className="r t-end"><span className="val">{gbp(e.value)}</span>{!e.quote?.price && <span className="sub">estimate</span>}</td>
             </tr>
           ))}
           {!rows.length && (

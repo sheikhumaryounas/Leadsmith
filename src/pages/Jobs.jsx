@@ -31,19 +31,19 @@ export function Jobs() {
         {tabs.map(([k, l, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{l} <span>{n}</span></button>)}
       </div>
       <div className="tbl-wrap">
-        <table>
+        <table className="rtable">
           <thead><tr><th>Job</th><th>Customer</th><th>Won</th><th>Progress</th><th className="r">Price</th><th>Invoice</th></tr></thead>
           <tbody>
             {rows.map((j) => {
               const s = JOB_STATE[j.state];
               return (
                 <tr key={j.id} data-go tabIndex={0} onClick={() => navigate(`/jobs/${j.id}`)} onKeyDown={(ev) => ev.key === 'Enter' && navigate(`/jobs/${j.id}`)}>
-                  <td><span className="nm">{j.title}</span><span className="sub mono">{j.number}</span></td>
-                  <td>{j.customer}<span className="sub">{j.town} {j.postcode}</span></td>
-                  <td>{fD(j.wonAt)}</td>
-                  <td><span className={`pill ${s.cls}`}>{j.state === 'done' && <Icon name="check" />}{s.label}</span><span className="sub">{jobSub(j)}</span></td>
-                  <td className="r"><span className="val">{gbp(j.price)}</span></td>
-                  <td><a className="attach" href={pdfUrl(`/jobs/${j.id}/invoice.pdf`)} target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()}><Icon name="doc" />{j.invoiceNumber}.pdf</a></td>
+                  <td className="t-main"><span className="nm">{j.title}</span><span className="sub mono">{j.number}</span></td>
+                  <td className="t-meta">{j.customer}<span className="sub">{j.town} {j.postcode}</span></td>
+                  <td className="t-meta" data-label="Won">{fD(j.wonAt)}</td>
+                  <td className="t-meta"><span className={`pill ${s.cls}`}>{j.state === 'done' && <Icon name="check" />}{s.label}</span><span className="sub">{jobSub(j)}</span></td>
+                  <td className="r t-end"><span className="val">{gbp(j.price)}</span></td>
+                  <td className="t-meta"><a className="attach" href={pdfUrl(`/jobs/${j.id}/invoice.pdf`)} target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()}><Icon name="doc" />{j.invoiceNumber}.pdf</a></td>
                 </tr>
               );
             })}

@@ -28,18 +28,18 @@ export function Quotes() {
         <div className="card stat"><div className="l">Win rate, decided quotes</div><div className="v">{decided ? Math.round((won.length / decided) * 100) : 0}%</div></div>
       </div>
       <div className="tbl-wrap">
-        <table>
+        <table className="rtable has-av">
           <thead><tr><th>Customer</th><th>Quote</th><th className="r">Value</th><th>Status</th><th>Follow-ups</th><th>Confidence</th><th /></tr></thead>
           <tbody>
             {rows.map((e) => (
               <tr key={e.id} data-go tabIndex={0} onClick={() => navigate(`/enquiries/${e.id}`)} onKeyDown={(ev) => ev.key === 'Enter' && navigate(`/enquiries/${e.id}`)}>
-                <td><div className="who-cell"><Avatar name={e.name} size="sm" /><div><span className="nm">{e.name}</span><span className="sub">{e.job}</span></div></div></td>
-                <td><span className="mono">{e.quote.ref}</span><span className="sub">sent {fD(e.quote.sentAt)}</span></td>
-                <td className="r"><span className="val">{gbp(e.quote.price)}</span></td>
-                <td><StagePill stage={e.stage} /></td>
-                <td className="muted">{e.status === 'quoted' ? nextShort(e) : `${e.followUps.sent} sent`}</td>
-                <td><Confidence c={e.confidence} /></td>
-                <td className="r"><a className="btn btn-ghost btn-sm" href={pdfUrl(`/enquiries/${e.id}/quote.pdf`)} target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()}><Icon name="doc" />PDF</a></td>
+                <td className="t-main"><div className="who-cell"><Avatar name={e.name} size="sm" /><div><span className="nm">{e.name}</span><span className="sub">{e.job}</span></div></div></td>
+                <td className="t-meta"><span className="mono">{e.quote.ref}</span><span className="sub">sent {fD(e.quote.sentAt)}</span></td>
+                <td className="r t-end"><span className="val">{gbp(e.quote.price)}</span></td>
+                <td className="t-meta"><StagePill stage={e.stage} /></td>
+                <td className="muted t-meta">{e.status === 'quoted' ? nextShort(e) : `${e.followUps.sent} sent`}</td>
+                <td className="t-meta"><Confidence c={e.confidence} /></td>
+                <td className="r t-meta"><a className="btn btn-ghost btn-sm" href={pdfUrl(`/enquiries/${e.id}/quote.pdf`)} target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()}><Icon name="doc" />PDF</a></td>
               </tr>
             ))}
             {!rows.length && <tr><td colSpan={7} className="empty"><b>No quotes yet</b>When you send a quote it shows up here.</td></tr>}

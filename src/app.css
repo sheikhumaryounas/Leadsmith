@@ -109,9 +109,44 @@
   .area button{width:44px;height:44px}
   .link,.back,.linkbtn{min-height:44px;display:inline-flex;align-items:center}
   .whob,.mails summary{min-height:44px;justify-content:center}
-  .tv summary{padding-block:12px}
+  .tv summary{padding-block:12px;min-height:44px}
+  .set-nav button,.set-row .seg button{min-height:44px}
   .checks label{min-height:44px}
   .switch{position:relative}
   .switch::before{content:"";position:absolute;inset:-9px -4px}
 }
 #main:focus{outline:none}
+
+/* Phones: tables become stacked rows, stats go two-up, modals open as bottom sheets */
+.colx .sm{display:none}
+@keyframes sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (max-width:560px){
+  .colx .lg{display:none}
+  .colx .sm{display:inline}
+  .stats,.stats.s4,.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .stat,.kpi{padding:16px}
+  .stat .v,.kpi .v{font-size:20px}
+
+  .rtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .rtable,.rtable tbody{display:block}
+  .rtable tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:16px;border-bottom:1px solid var(--divider)}
+  .rtable tr:last-child{border-bottom:0}
+  .rtable td{display:block;padding:0!important;border:0!important;background:none!important}
+  .rtable td.t-main{flex:1 1 0;min-width:0;order:0}
+  .rtable td.t-end{order:1}
+  .rtable tr::before{content:"";order:2;flex-basis:100%;height:4px}
+  .rtable.has-av tr{padding-left:60px}
+  .rtable.has-av td.t-main{margin-left:-44px}
+  .rtable td.t-meta{order:4;font-size:13px}
+  .rtable td.t-meta .sub{display:inline;margin-left:8px}
+  .rtable td.t-hide{display:none}
+  .rtable td[data-label]::before{content:attr(data-label) " ";color:var(--ink-3)}
+  .rtable td.empty{flex-basis:100%}
+  .rtable tr.empty-row::before,.rtable tr.empty-row::after{display:none}
+  .rtable tbody tr[data-go]:hover,.rtable tbody tr[data-go]:focus-visible{background:var(--surface-2)}
+
+  .modal{place-items:end stretch;padding:calc(24px + env(safe-area-inset-top,0px)) 0 0}
+  .modal-box,.modal-box.narrow{width:100%;max-height:100%;border-radius:16px 16px 0 0;animation:sheet 300ms var(--ease) both}
+  .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .modal-foot .btn{flex:1 1 0}
+}

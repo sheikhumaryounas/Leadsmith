@@ -66,7 +66,7 @@ function WeeklyChart({ weekly }) {
           })}
         </div>
       </div>
-      <div className="colx">{weekly.map((w) => <span key={w.weekOf} className={w.current ? 'cur' : ''}>{w.current ? 'This week' : fD(w.weekOf)}</span>)}</div>
+      <div className="colx">{weekly.map((w) => <span key={w.weekOf} className={w.current ? 'cur' : ''}>{w.current ? <><span className="lg">This week</span><span className="sm">Now</span></> : fD(w.weekOf)}</span>)}</div>
       <details className="tv">
         <summary>Show as table</summary>
         <table><thead><tr><th>Week of</th><th className="r">Work won</th></tr></thead>
