@@ -97,14 +97,14 @@ export default function Dashboard() {
           <div className="hero-tx">
             <div className="label">Work in the pipeline</div>
             <div className="num"><CountUp value={d.pipeline.total} /></div>
-            <p>From {enqs(d.pipeline.openCount)} that {d.pipeline.openCount === 1 ? 'is' : 'are'} still open.</p>
+            <p>From {enqs(d.pipeline.openCount)} that {d.pipeline.openCount === 1 ? 'is' : 'are'} still open</p>
             <PipelineStrip d={d} onPick={(k) => navigate(k === 'won' ? '/jobs' : `/enquiries?filter=${k}`)} />
           </div>
         </section>
         <div className="tiles">
-          <button className="card tile" onClick={() => navigate('/quotes')}><span className="t-ic t-blue"><Icon name="doc" /></span><span className="l">Quotes sent</span><span className="v"><CountUp value={d.quotesOut.value} /></span><span className="s">{plural(d.quotesOut.count, 'customer')} still deciding</span></button>
-          <button className="card tile" onClick={() => navigate('/jobs')}><span className="t-ic t-green"><Icon name="wrench" /></span><span className="l">Work booked</span><span className="v"><CountUp value={d.won.value} /></span><span className="s">{plural(d.won.count, 'job')} won</span></button>
-          <button className="card tile" onClick={() => navigate('/jobs')}><span className="t-ic t-amber"><Icon name="coin" /></span><span className="l">Still to collect</span><span className="v"><CountUp value={d.toCollect.value} /></span><span className="s">From {plural(d.toCollect.jobs.length, 'job')}</span></button>
+          <button className="card tile" onClick={() => navigate('/quotes')}><span className="l">Quotes sent</span><span className="v"><CountUp value={d.quotesOut.value} /></span><span className="s">{plural(d.quotesOut.count, 'customer')} still deciding</span></button>
+          <button className="card tile" onClick={() => navigate('/jobs')}><span className="l">Work booked</span><span className="v"><CountUp value={d.won.value} /></span><span className="s">{plural(d.won.count, 'job')} won</span></button>
+          <button className="card tile" onClick={() => navigate('/jobs')}><span className="l">Still to collect</span><span className="v"><CountUp value={d.toCollect.value} /></span><span className="s">From {plural(d.toCollect.jobs.length, 'job')}</span></button>
         </div>
         <div className="dash-row">
           <section className="card pad dash-main">
@@ -115,7 +115,7 @@ export default function Dashboard() {
                   <li key={e.id}><button onClick={() => navigate(`/enquiries/${e.id}`)}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job}</small></span></button></li>
                 ))}
               </ul>
-            ) : <div className="clear" style={{ marginTop: 14 }}><Icon name="check" />Nothing needs you. Leadsmith is chasing the rest.</div>}
+            ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />Nothing needs you. Leadsmith is chasing the rest.</div>}
           </section>
           <section className="card pad dash-side">
             <h2>Money to collect</h2>
@@ -128,7 +128,7 @@ export default function Dashboard() {
                 </ul>
                 <div className="cash-tot"><span>Total</span><span><CountUp value={d.toCollect.value} /></span></div>
               </>
-            ) : <div className="clear" style={{ marginTop: 14 }}><Icon name="check" />Everything is paid.</div>}
+            ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />Everything is paid</div>}
           </section>
         </div>
         <section className="card pad">

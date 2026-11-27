@@ -4,7 +4,7 @@ import { initials, gbp } from '../lib/format.js';
 import { useCountUp } from '../lib/hooks.js';
 import { STAGES } from '../lib/status.js';
 
-const AV = [['#fbe9df', '#9a3b10'], ['#e4ecf6', '#24477a'], ['#e2f0e7', '#1a5c38'], ['#f6edd5', '#6e4f0b'], ['#efe7f4', '#5b3a78'], ['#f0ede7', '#4a4d52']];
+const AV = [['#fbe9df', '#9a3b10'], ['#e4ecf6', '#24477a'], ['#e2f0e7', '#1a5c38'], ['#f6edd5', '#6e4f0b'], ['#e6e9ed', '#3d4752'], ['#f0ede7', '#4a4d52']];
 
 // The same name always gets the same colour.
 export function Avatar({ name, size = '' }) {
@@ -29,7 +29,7 @@ export function Modal({ title, icon, onClose, children, footer, narrow = true, t
   const box = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
-    const el = box.current?.querySelector('input, textarea, select, button.btn-accent, [data-close]');
+    const el = box.current?.querySelector('input, textarea, select, .modal-body button.btn-accent, [data-close]');
     el?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -44,7 +44,7 @@ export function Modal({ title, icon, onClose, children, footer, narrow = true, t
       <div className={`modal-box ${narrow ? 'narrow' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} ref={box}>
         <div className="modal-bar">
           <span className="mt">{icon && <Icon name={icon} />}{title}</span>
-          <div className="btnrow">{tools}<button className="btn btn-accent btn-sm" data-close onClick={onClose}>Close</button></div>
+          <div className="btnrow">{tools}<button className="btn btn-bar btn-sm" data-close onClick={onClose}>Close</button></div>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
@@ -133,8 +133,8 @@ export function DashboardSkeleton() {
     <Busy>
       <HeadSk />
       <div className="dash">
-        <div className="hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={52} r={8} style={{ marginTop: 14 }} /><Sk dark w={220} h={13} style={{ marginTop: 14 }} /><Sk dark w="min(620px,100%)" h={6} r={3} style={{ marginTop: 28 }} /></div>
-        <div className="tiles">{[0, 1, 2].map((i) => <div className="card tile" key={i}><Sk w={36} h={36} r={9} /><Sk w={90} h={13} style={{ marginTop: 14 }} /><Sk w={120} h={24} style={{ marginTop: 8 }} /></div>)}</div>
+        <div className="hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={52} r={8} style={{ marginTop: 16 }} /><Sk dark w={220} h={13} style={{ marginTop: 16 }} /><Sk dark w="min(620px,100%)" h={8} r={4} style={{ marginTop: 24 }} /></div>
+        <div className="tiles">{[0, 1, 2].map((i) => <div className="card tile" key={i}><Sk w={90} h={13} /><Sk w={120} h={28} style={{ marginTop: 8 }} /><Sk w={140} h={12} style={{ marginTop: 8 }} /></div>)}</div>
         <div className="dash-row">
           <div className="card pad dash-main">{[0, 1, 2, 3].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="60%" h={13} /><Sk w="30%" h={11} style={{ marginTop: 7 }} /></div></div>)}</div>
           <div className="card pad dash-side">{[0, 1, 2].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="50%" h={13} /></div><Sk w={60} h={13} /></div>)}</div>

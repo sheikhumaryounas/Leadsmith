@@ -21,7 +21,7 @@ export default function Report() {
   return (
     <>
       <div className="ph-head">
-        <div><div className="eyebrow">Week of {fD(w.from)} to {fD(to)}</div><h1>{head}</h1><p className="lede">{w.quotesSent ? `${plural(w.quotesSent, 'quote')} sent this week.` : 'No quotes went out this week.'}</p></div>
+        <div><div className="eyebrow">Week of {fD(w.from)} to {fD(to)}</div><h1>{head}</h1><p className="lede">{w.quotesSent ? `${plural(w.quotesSent, 'quote')} sent this week` : 'No quotes went out this week'}</p></div>
         <div className="weeknav">
           <button aria-label="Previous week" disabled={offset >= 52 || loading} onClick={() => setOffset(offset + 1)}><Icon name="back" /></button>
           <button aria-label="Next week" disabled={offset === 0 || loading} onClick={() => setOffset(offset - 1)}><Icon name="next" /></button>

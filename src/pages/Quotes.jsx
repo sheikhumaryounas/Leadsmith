@@ -19,7 +19,7 @@ export function Quotes() {
   return (
     <>
       <div className="ph-head">
-        <div><h1>Quotes sent</h1><p className="lede">Every quote and where it stands.</p></div>
+        <div><h1>Quotes sent</h1><p className="lede">Every quote and where it stands</p></div>
         <button className="btn btn-ghost" onClick={() => navigate('/follow-ups')}><Icon name="clock" />See follow-ups</button>
       </div>
       <div className="stats">

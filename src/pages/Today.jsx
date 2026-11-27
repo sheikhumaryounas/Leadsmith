@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useLoad } from '../lib/hooks.js';
-import { useApp } from '../lib/app-context.jsx';
-import { fLong, first, greeting } from '../lib/format.js';
+import { fLong } from '../lib/format.js';
 import { needMessage } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { Avatar, ErrorBox, EmptyArt, ListSkeleton } from '../components/ui.jsx';
@@ -22,7 +21,6 @@ const WORDS = ['Nothing needs', 'One thing needs', '2 things need', '3 things ne
 const BTN = { needs_info: ['Review reply', 'btn-accent'], ready: ['Add price', 'btn-accent'], quoted: ['Read message', 'btn-ghost'] };
 
 export default function Today() {
-  const { user } = useApp();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
@@ -34,7 +32,7 @@ export default function Today() {
   return (
     <>
       <div className="ph-head">
-        <div><div className="eyebrow">{fLong()}</div><h1>{greeting()}, {first(user.name)}. {WORDS[need.length] || `${need.length} things need`} you.</h1></div>
+        <div><div className="eyebrow">{fLong()}</div><h1>{WORDS[need.length] || `${need.length} things need`} you</h1></div>
         <Search value={q} onChange={setQ} />
       </div>
       <section className="sec">

@@ -313,7 +313,7 @@ export default function EnquiryDetail() {
   const repD = e.details.filter((d) => d.source === 'reply' || d.source === 'you');
   const open = async (which) => {
     if (which === 'won') {
-      const out = await act('won', 'won', {}, (o) => `Won! ${gbp(e.quote.price)} booked in as ${o.job.number}.`);
+      const out = await act('won', 'won', {}, (o) => `Won, ${gbp(e.quote.price)} booked in as ${o.job.number}`);
       if (out?.job) navigate(`/jobs/${out.job.id}`);
     } else if (which === 'reopen') act('reopen', 'reopen', {}, 'Enquiry reopened.');
     else setModal(which);
