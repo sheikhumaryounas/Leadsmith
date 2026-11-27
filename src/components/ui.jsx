@@ -29,7 +29,9 @@ export function Modal({ title, icon, onClose, children, footer, narrow = true, t
   const box = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
-    const el = box.current?.querySelector('input, textarea, select, .modal-body button.btn-accent, [data-close]');
+    // Start on the first field, then a checked radio, then the main action, and only then Close.
+    const q = (s) => box.current?.querySelector(s);
+    const el = q('.modal-body input:not([type=radio]), .modal-body textarea, .modal-body select') || q('.modal-body input:checked') || q('.modal-foot .btn-accent') || q('[data-close]');
     el?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);

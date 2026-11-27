@@ -119,7 +119,10 @@ An inner radius is the outer radius minus the padding between them, and never be
 - **Tables.** The header is `--surface-2` with `--ink-2` 12px text, followed by `--divider` rows. Rows that link somewhere get `data-go` with a `--surface-2` hover. Right-align numbers with `.r`.
 - **Pills.** `StagePill` is for status only, one per row.
 - **Modal.** A dark bar holds the title and a quiet Close button, then the body and an optional footer. Esc closes it and focus goes back to where it came from.
-- **Toast.** An ink surface at the bottom centre, with an optional Undo and a countdown bar. It is announced through a live region.
+- **Toast.** An ink surface at the bottom centre, with an optional Undo and a countdown bar. It is announced through a live region. Use it for things that finished, never for validation errors.
+- **Form fields.** Show a visible label, with a muted `optional` tag on optional fields. Validate on submit and put each error under its own field (`.err` with an alert icon, linked through `aria-describedby`), then move focus to the first invalid field. See `NewEnquiryModal` for the pattern.
+- **Save bar.** A long settings-style form shows a sticky ink bar at the bottom while changes are unsaved, with Discard and Save.
+- **Jump to action.** A button that scrolls to a card also moves focus to it (`tabIndex={-1}` on the target), and only scrolls smoothly when reduced motion is off.
 - **Charts.** Muted grid, mono axis labels, one series in `--steel`. The bar that matters gets the accent. Every chart has a "Show as table" fallback.
 
 ## Motion

@@ -48,9 +48,18 @@ function Stepper({ e }) {
   );
 }
 
+// Scroll to the action card and move focus there, so keyboard and screen reader users land on it too.
+function goToAction() {
+  const el = document.getElementById('act');
+  if (!el) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
+}
+
 function NextBanner({ e, onAct }) {
   const n = who(e);
-  const jump = (label) => <button className="btn btn-accent" onClick={() => document.getElementById('act')?.scrollIntoView({ behavior: 'smooth' })}>{label}</button>;
+  const jump = (label) => <button className="btn btn-accent" onClick={goToAction}>{label}</button>;
   let b;
   if (e.status === 'needs_info') b = ['', 'alert', 'Your move', `Approve the reply asking ${n} for ${plural(e.pending.length, 'missing detail')}.`, jump('Review reply')];
   else if (e.status === 'waiting') b = ['calm', 'clock', 'Waiting on customer', `Questions sent ${fRel(e.questionsSentAt)}. Add ${n}’s answers when they reply.`, jump('Add their answers')];
@@ -77,7 +86,7 @@ function DraftCard({ e, act, busy, toast }) {
     try { await navigator.clipboard.writeText(e.draft.text); toast('Reply copied.'); } catch { toast('Copy is blocked here. Select the text instead.', 'error'); }
   };
   return (
-    <section className="draft" id="act">
+    <section className="draft" id="act" tabIndex={-1}>
       <div className="draft-h">
         <div><h2>Reply to {n}</h2><p>Asks only for what’s missing. Nothing is sent without your OK.</p></div>
         {!editing && (
@@ -85,7 +94,7 @@ function DraftCard({ e, act, busy, toast }) {
             onChange={(tone) => act('tone', 'draft', { tone }, 'Tone changed.')} />
         )}
       </div>
-      <div style={{ padding: '4px 26px 0' }}>
+      <div className="draft-b">
         <div className="mailrow"><span>To</span><span>{e.email ? `${e.name} <${e.email}>` : <em className="muted">No email address. Copy the reply and send it yourself.</em>}</span></div>
         <div className="mailrow"><span>Subject</span><span>Re: your {e.job.toLowerCase()} enquiry</span></div>
         {editing
@@ -120,7 +129,7 @@ function WaitingCard({ e, act, busy }) {
   const n = who(e);
   const filled = Object.values(answers).filter((v) => v.trim()).length;
   return (
-    <section className="card pad" id="act">
+    <section className="card pad" id="act" tabIndex={-1}>
       <div className="sec-head" style={{ margin: 0 }}>
         <div><h2>Add {n}’s answers</h2><div className="muted">When {n} replies, type the answers here. Leadsmith moves it on once everything is in.</div></div>
         <span className="pill p-wait">Waiting</span>
@@ -159,18 +168,22 @@ function PriceCard({ e, act, busy, business }) {
   const vat = s.vatRegistered ? (s.pricesIncludeVat ? ' including VAT' : ' plus VAT') : '';
   const depLine = deposit === 'None' ? 'Payment is due on fitting.' : `A ${deposit} deposit books you in, with the balance on fitting.`;
   const send = () => {
-    if (p < 100) return setErr('Enter your price first, or use the typical figure.');
+    if (p < 100) {
+      setErr('Enter your price first, or use the typical figure');
+      return document.getElementById('price')?.focus();
+    }
     setErr('');
     act('quote', 'quote', { price: p, deposit, description: desc }, (o) => sentMessage(`${gbp(p)} quote sent to ${first(e.name)}. Check-ins are running.`, o));
   };
   return (
-    <section className="card pad price-card" id="act">
+    <section className="card pad price-card" id="act" tabIndex={-1}>
       <h2>Price and send the quote</h2>
       <div className="muted" style={{ marginTop: 4 }}>Pricing is your call. Similar jobs usually come in at {gbp(e.range[0])}–{gbp(e.range[1])}.</div>
       <div className="price-grid">
         <div className="field">
           <label htmlFor="price">Your price{vat ? `, ${vat.trim()}` : ''}</label>
-          <div className="money"><span>£</span><input id="price" inputMode="decimal" autoComplete="off" placeholder={String(Math.round(e.estimate / 100))} value={price} onChange={(ev) => setPrice(ev.target.value.slice(0, 10))} /></div>
+          <div className="money"><span>£</span><input id="price" inputMode="decimal" autoComplete="off" placeholder={String(Math.round(e.estimate / 100))} value={price} aria-invalid={err ? true : undefined} aria-describedby={err ? 'price-err' : undefined} onChange={(ev) => { setPrice(ev.target.value.slice(0, 10)); if (err) setErr(''); }} /></div>
+          {err && <div className="err" id="price-err"><Icon name="alert" />{err}</div>}
         </div>
         <div className="field">
           <label htmlFor="dep">Deposit to book in</label>
@@ -178,7 +191,6 @@ function PriceCard({ e, act, busy, business }) {
         </div>
       </div>
       <div className="btnrow" style={{ marginTop: 6 }}><button className="btn btn-ghost btn-sm" onClick={() => setPrice(String(Math.round(e.estimate / 100)))}>Use {gbp(e.estimate)}, typical for this job</button></div>
-      {err && <div className="err">{err}</div>}
       <div className="sub-label" style={{ marginTop: 24 }}>What the quote describes</div>
       <textarea className="notes-ta" style={{ background: 'var(--surface)', minHeight: 70 }} value={desc} maxLength={500} onChange={(ev) => setDesc(ev.target.value)} aria-label="Quote description" />
       <div className="sub-label" style={{ marginTop: 18 }}>Quote email</div>
@@ -205,7 +217,7 @@ function QuotedCard({ e, act, busy, business, open }) {
   );
   if (replied) {
     return (
-      <section className="card pad" id="act" style={{ border: '2px solid var(--blue-ink)' }}>
+      <section className="card pad" id="act" tabIndex={-1} style={{ border: '2px solid var(--blue-ink)' }}>
         <div className="label" style={{ color: 'var(--blue-ink)' }}>{n} replied · {fRel(e.customerReply.at)}</div>
         <p className="sent">“{e.customerReply.text}”</p>
         <p className="muted" style={{ margin: '0 0 18px' }}>Check-ins stopped automatically.</p>
@@ -218,7 +230,7 @@ function QuotedCard({ e, act, busy, business, open }) {
   }
   const stopped = e.followUps.paused || e.customerReply?.text;
   return (
-    <section className="card pad" id="act">
+    <section className="card pad" id="act" tabIndex={-1}>
       <div className="sec-head" style={{ margin: 0 }}>
         <div><h2>Check-ins on the {gbp(e.quote.price)} quote</h2><div className="muted">Sent on day {days.join(', ').replace(/, (\d+)$/, ' and $1')}. They stop as soon as {n} replies.</div></div>
         <span className={`pill ${stopped ? 'p-stopped' : 'p-sent'}`}>{stopped ? 'Stopped' : 'Running'}</span>
@@ -272,7 +284,7 @@ function LostModal({ e, onClose, submit, busy }) {
     </>}>
       <div className="form">
         <p className="muted" style={{ margin: 0 }}>Pick a reason. It shows up in your weekly report so you can see where jobs go.</p>
-        <div className="choices" role="radiogroup">
+        <div className="choices" role="radiogroup" aria-label="Reason">
           {LOST_REASONS.map((r) => <label key={r}><input type="radio" name="lr" checked={reason === r} onChange={() => setReason(r)} />{r}</label>)}
         </div>
       </div>
@@ -394,7 +406,7 @@ export default function EnquiryDetail() {
           {e.status === 'ready' && <PriceCard e={e} act={act} busy={busy} business={business} />}
           {e.status === 'quoted' && <QuotedCard e={e} act={act} busy={busy} business={business} open={open} />}
           {e.status === 'won' && (
-            <section className="card pad" id="act">
+            <section className="card pad" id="act" tabIndex={-1}>
               <h2>Job booked</h2>
               <div className="btnrow" style={{ marginTop: 16 }}>
                 {e.jobRef && <Link className="btn btn-green" to={`/jobs/${e.jobRef}`}>Open job record</Link>}
@@ -403,7 +415,7 @@ export default function EnquiryDetail() {
             </section>
           )}
           {e.status === 'lost' && (
-            <section className="card pad" id="act">
+            <section className="card pad" id="act" tabIndex={-1}>
               <h2>Why it was lost</h2>
               <p className="sent">{e.lostReason}</p>
               {e.customerReply?.text && <p className="muted" style={{ margin: '0 0 18px' }}>{who(e)} wrote: “{e.customerReply.text}”</p>}
@@ -412,7 +424,7 @@ export default function EnquiryDetail() {
           )}
         </div>
         <section className="card pad notes full" style={{ order: 6 }}>
-          <div className="sec-head" style={{ marginBottom: 10 }}><h2>Private notes</h2><span className="faint">{noteState}</span></div>
+          <div className="sec-head" style={{ marginBottom: 10 }}><h2>Private notes</h2><span className="faint" role="status">{noteState}</span></div>
           <textarea className="notes-ta" defaultValue={e.notes} maxLength={2000} placeholder="Fixing details, site quirks, supplier lead times…" aria-label="Private notes"
             onChange={(ev) => { setNoteState('Saving…'); saveNote(ev.target.value); }} />
         </section>

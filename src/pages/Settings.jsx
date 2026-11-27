@@ -150,6 +150,7 @@ export default function Settings() {
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [newArea, setNewArea] = useState('');
+  const [areaErr, setAreaErr] = useState('');
   const [active, jump] = useScrollSpy();
   const isOwner = user.role === 'owner';
   const top = useCallback((k) => (e) => { setF((x) => ({ ...x, [k]: e.target.value })); setDirty(true); }, []);
@@ -163,9 +164,20 @@ export default function Settings() {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  const daysErr = useMemo(() => {
+    const d = f.s.followUpDays.map((v) => (v === '' ? NaN : Number(v)));
+    if (d.some((n) => !Number.isInteger(n) || n < 1 || n > 60)) return 'Each check-in day must be a whole number from 1 to 60';
+    if (!(d[0] < d[1] && d[1] < d[2])) return 'Each check-in must come later than the one before';
+    return '';
+  }, [f.s.followUpDays]);
+  const [showDaysErr, setShowDaysErr] = useState(false);
+
   const save = async () => {
-    const d = f.s.followUpDays.map(Number);
-    if (d.some((n) => !Number.isInteger(n) || n < 1 || n > 60) || !(d[0] < d[1] && d[1] < d[2])) return toast('Check-in days must be whole numbers from 1 to 60, each later than the one before.', 'error');
+    if (daysErr) {
+      setShowDaysErr(true);
+      jump('followups');
+      return document.querySelector('.days input')?.focus({ preventScroll: true });
+    }
     setSaving(true);
     try {
       const { business: b } = await api.patch('/settings', toPatch(f));
@@ -178,9 +190,9 @@ export default function Settings() {
   const addArea = () => {
     const v = newArea.trim().slice(0, 30);
     if (!v) return;
-    if (f.areas.some((a) => a.toLowerCase() === v.toLowerCase())) return toast(`${v} is already on the list.`, 'error');
-    if (f.areas.length >= 20) return toast('You can add up to 20 towns.', 'error');
-    setF({ ...f, areas: [...f.areas, v] }); setNewArea(''); setDirty(true);
+    if (f.areas.some((a) => a.toLowerCase() === v.toLowerCase())) return setAreaErr(`${v} is already on the list`);
+    if (f.areas.length >= 20) return setAreaErr('You can add up to 20 towns');
+    setF({ ...f, areas: [...f.areas, v] }); setNewArea(''); setAreaErr(''); setDirty(true);
   };
   const newKey = async () => {
     try { const { business: b } = await api.post('/settings/form-key'); setBusiness(b); toast('New form address made. Update your website form.'); } catch (err) { toast(err.message, 'error'); }
@@ -220,7 +232,8 @@ export default function Settings() {
                 {f.areas.map((a, i) => <span className="area" key={a}>{a}<button aria-label={`Remove ${a}`} onClick={() => { setF({ ...f, areas: f.areas.filter((_, j) => j !== i) }); setDirty(true); }}><Icon name="x" /></button></span>)}
                 {!f.areas.length && <span className="hint" style={{ margin: 0 }}>No towns yet.</span>}
               </div>
-              <div className="area-add"><input className="inp" value={newArea} placeholder="Add a town" maxLength={30} aria-label="Add a town" onChange={(e) => setNewArea(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addArea()} /><button className="btn btn-ghost" onClick={addArea}>Add</button></div>
+              <div className="area-add"><input className="inp" value={newArea} placeholder="Add a town" maxLength={30} aria-label="Add a town" aria-invalid={areaErr ? true : undefined} aria-describedby={areaErr ? 'area-err' : undefined} onChange={(e) => { setNewArea(e.target.value); setAreaErr(''); }} onKeyDown={(e) => e.key === 'Enter' && addArea()} /><button className="btn btn-ghost" onClick={addArea}>Add</button></div>
+              {areaErr && <div className="err" id="area-err"><Icon name="alert" />{areaErr}</div>}
             </div>
           </Card>
 
@@ -249,7 +262,10 @@ export default function Settings() {
               <div className="acts"><span className="muted">After</span><select className="inline-sel" aria-label="Nudge after" value={s.nudgeAfterHours} onChange={(e) => set('nudgeAfterHours', e.target.value)}><option value={24}>24 hours</option><option value={48}>48 hours</option><option value={72}>3 days</option></select></div>
             </Row>
             <Row title="Check-ins after a quote" sub="Days after the quote is sent.">
-              <div className="days">{['1st', '2nd', '3rd'].map((l, i) => <label key={l}>{l}<input value={s.followUpDays[i]} inputMode="numeric" maxLength={2} onChange={(e) => set('followUpDays', s.followUpDays.map((d, j) => (j === i ? e.target.value.replace(/\D/g, '') : d)))} /></label>)}</div>
+              <div>
+                <div className="days">{['1st', '2nd', '3rd'].map((l, i) => <label key={l}>{l}<input value={s.followUpDays[i]} inputMode="numeric" maxLength={2} aria-label={`${l} check-in, days after the quote`} aria-invalid={showDaysErr && daysErr ? true : undefined} aria-describedby={showDaysErr && daysErr ? 'days-err' : undefined} onChange={(e) => set('followUpDays', s.followUpDays.map((d, j) => (j === i ? e.target.value.replace(/\D/g, '') : d)))} /></label>)}</div>
+                {showDaysErr && daysErr && <div className="err" id="days-err"><Icon name="alert" />{daysErr}</div>}
+              </div>
             </Row>
             <Row title="Stop when the customer replies" sub="Always on, so nobody gets chased after they answer."><Switch on label="Stop when the customer replies" disabled onChange={() => {}} /></Row>
           </Card>
@@ -296,6 +312,15 @@ export default function Settings() {
             <div className="sub-label">Sent emails</div>
             <Mails />
           </Card>
+          {dirty && (
+            <div className="savebar" role="region" aria-label="Unsaved changes">
+              <span>You have unsaved changes</span>
+              <div className="btnrow">
+                <button className="btn btn-ghost" disabled={saving} onClick={() => { setF(toForm(business)); setDirty(false); setShowDaysErr(false); setAreaErr(''); }}>Discard</button>
+                <button className="btn btn-accent" disabled={saving} aria-busy={saving} onClick={save}>{saving ? 'Saving…' : 'Save changes'}</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

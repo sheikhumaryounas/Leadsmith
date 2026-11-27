@@ -150,3 +150,13 @@
   .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   .modal-foot .btn{flex:1 1 0}
 }
+.opt{margin-left:6px;font-weight:400;color:var(--ink-3)}
+.draft-b{padding:4px 24px 0}
+@media (max-width:560px){.draft-b{padding:4px 16px 0}.draft-h,.draft-f{padding-inline:16px}}
+
+/* Settings: sticky save bar while there are unsaved changes */
+.savebar{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 12px 12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(27,29,33,.18);animation:enter 200ms var(--ease) both}
+.savebar span{font-size:13px;color:var(--side-ink-2)}
+.savebar .btn-ghost{background:transparent;border-color:var(--side-line);color:var(--bg)}
+.savebar .btn-ghost:hover{background:var(--side-hi)}
+.days input[aria-invalid="true"]{color:var(--red)}
