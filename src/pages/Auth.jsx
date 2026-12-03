@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/app-context.jsx';
+import { Wordmark } from '../components/Logo.jsx';
 
 const Brand = () => (
-  <div className="auth-brand">
-    <i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 7h14.2c.4 2.2 2.1 3.6 4.8 3.8v1.7c-2.7.2-4.3 1.3-4.6 3.5H7.4c-.2-1.9-1.6-3.1-4-3.6z" /><path d="M8.4 17.2h7.2l1.6 3.3H6.8z" /></svg></i>
-    <b>Leadsmith</b>
-  </div>
+  <div className="auth-brand"><Wordmark /></div>
 );
 
 function useSubmit(fn) {

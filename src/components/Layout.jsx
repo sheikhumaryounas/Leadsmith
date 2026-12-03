@@ -5,6 +5,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { useStored } from '../lib/hooks.js';
 import { NewEnquiryModal } from './NewEnquiryModal.jsx';
 import { Modal } from './ui.jsx';
+import { LogoTile } from './Logo.jsx';
 
 const NAV = [
   ['Work', [['/', 'Dashboard', 'grid', null, true], ['/today', 'Today', 'cal', 'needsYou'], ['/enquiries', 'All enquiries', 'inbox', 'enquiries']]],
@@ -58,7 +59,7 @@ export function Layout() {
       <aside className="side" aria-label="Sidebar">
         <div className="side-head">
           <div className="brand">
-            <i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 7h14.2c.4 2.2 2.1 3.6 4.8 3.8v1.7c-2.7.2-4.3 1.3-4.6 3.5H7.4c-.2-1.9-1.6-3.1-4-3.6z" /><path d="M8.4 17.2h7.2l1.6 3.3H6.8z" /></svg></i>
+            <LogoTile />
             <div className="brand-txt"><b>{business?.name || 'Ridgeway Fabrication'}</b><small>Leadsmith</small></div>
           </div>
           <button className="collapse" onClick={() => setMini(!mini)} aria-label={mini ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!mini} title={mini ? 'Expand sidebar' : 'Collapse sidebar'}>
