@@ -51,6 +51,7 @@ export function CommandPalette({ onClose, pages, actions, searchEnquiries }) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((cur - 1 + flat.length) % Math.max(1, flat.length)); }
     else if (e.key === 'Enter' && flat[cur]) { e.preventDefault(); pick(flat[cur]); }
     else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    else if (e.key === 'Tab') e.preventDefault(); // the search box is the only stop; arrows move through results
   };
 
   let n = -1;

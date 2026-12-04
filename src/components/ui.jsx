@@ -22,6 +22,21 @@ export function Confidence({ c }) {
   return <span className={`cf ${c.band}`} title="How likely this is to become a paying customer">{c.n}</span>;
 }
 
+// Keeps Tab inside a dialog: from the last stop back to the first, and the other way with Shift.
+const STOPS = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+export function trapTab(e, root) {
+  if (e.key !== 'Tab' || !root) return;
+  const stops = [...root.querySelectorAll(STOPS)].filter((el) => el.getClientRects().length && !(el.type === 'radio' && !el.checked));
+  if (!stops.length) return;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  const at = document.activeElement;
+  if (e.shiftKey ? at === first || !root.contains(at) : at === last || !root.contains(at)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+}
+
 export function Modal({ title, icon, onClose, children, footer, narrow = true, tools }) {
   const box = useRef(null);
   // Esc, the backdrop and Close play the exit first. A parent that closes the modal itself (after a save) skips it.
@@ -40,7 +55,7 @@ export function Modal({ title, icon, onClose, children, footer, narrow = true, t
     const q = (s) => box.current?.querySelector(s);
     const el = q('.modal-body input:not([type=radio]), .modal-body textarea, .modal-body select') || q('.modal-body input:checked') || q('.modal-foot .btn-accent') || q('[data-close]');
     el?.focus();
-    const onKey = (e) => e.key === 'Escape' && close();
+    const onKey = (e) => (e.key === 'Escape' ? close() : trapTab(e, box.current));
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);

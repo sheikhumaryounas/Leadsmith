@@ -17,7 +17,7 @@ export default function Report() {
   const max = Math.max(1, ...w.days);
   const top = w.days.indexOf(max);
   const funnelMax = Math.max(1, w.funnel[0]);
-  const head = w.won.count ? `${plural(w.won.count, 'job')} won, ${gbp(w.won.value)} of work booked.` : w.enquiries ? `${plural(w.enquiries, 'enquiry', 'enquiries')} came in.` : 'A quiet week.';
+  const head = w.won.count ? `${plural(w.won.count, 'job')} won, ${gbp(w.won.value)} of work booked` : w.enquiries ? `${plural(w.enquiries, 'enquiry', 'enquiries')} came in` : 'A quiet week';
   return (
     <>
       <div className="ph-head">
@@ -50,7 +50,7 @@ export default function Report() {
         <section className="card pad">
           <h2>New enquiries per day</h2>
           <div className="muted" style={{ marginTop: 4 }}>{w.enquiries ? `Busiest day: ${DAYS[top]}` : 'None this week'}</div>
-          <div className="bars">{w.days.map((c, i) => <div key={DAYS[i]} className={`bar ${i === top && c ? 'hi' : ''}`}><b>{c}</b><i style={{ height: `${Math.max(4, Math.round((c / max) * 130))}px` }} /></div>)}</div>
+          <div className="bars">{w.days.map((c, i) => <div key={DAYS[i]} className={`bar ${i === top && c ? 'hi' : ''} ${c ? '' : 'zero'}`}><b>{c}</b><i style={{ height: `${Math.max(4, Math.round((c / max) * 130))}px` }} /></div>)}</div>
           <div className="barl">{DAYS.map((d) => <span key={d}>{d}</span>)}</div>
         </section>
         <section className="card pad">
