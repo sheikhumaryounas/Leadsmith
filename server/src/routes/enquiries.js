@@ -78,7 +78,7 @@ r.post('/:id/details', ah(async (req, res) => {
 
 r.post('/:id/quote', withMail(async (req) => {
   const body = z.object({
-    price: z.number().int().min(100, 'must be at least £1').max(100000000),
+    price: z.number().int().min(100, 'must be at least $1').max(100000000),
     deposit: z.enum(['25%', '50%', 'None']).optional(),
     description: s(500).optional(),
   }).parse(req.body);

@@ -182,7 +182,7 @@ function PriceCard({ e, act, busy, business }) {
       <div className="price-grid">
         <div className="field">
           <label htmlFor="price">Your price{vat ? `, ${vat.trim()}` : ''}</label>
-          <div className="money"><span>£</span><input id="price" inputMode="decimal" autoComplete="off" placeholder={String(Math.round(e.estimate / 100))} value={price} aria-invalid={err ? true : undefined} aria-describedby={err ? 'price-err' : undefined} onChange={(ev) => { setPrice(ev.target.value.slice(0, 10)); if (err) setErr(''); }} /></div>
+          <div className="money"><span>$</span><input id="price" inputMode="decimal" autoComplete="off" placeholder={String(Math.round(e.estimate / 100))} value={price} aria-invalid={err ? true : undefined} aria-describedby={err ? 'price-err' : undefined} onChange={(ev) => { setPrice(ev.target.value.slice(0, 10)); if (err) setErr(''); }} /></div>
           {err && <div className="err" id="price-err"><Icon name="alert" />{err}</div>}
         </div>
         <div className="field">
@@ -195,7 +195,7 @@ function PriceCard({ e, act, busy, business }) {
       <textarea className="notes-ta" style={{ background: 'var(--surface)', minHeight: 70 }} value={desc} maxLength={500} onChange={(ev) => setDesc(ev.target.value)} aria-label="Quote description" />
       <div className="sub-label" style={{ marginTop: 18 }}>Quote email</div>
       <div className="mailrow"><span>To</span><span>{e.email ? `${e.name} <${e.email}>` : <em className="muted">No email address saved</em>}</span></div>
-      <div className="mailbody">{`Hi ${who(e)},\n\nThanks for sending the details over. The price for ${desc} is ${p ? gbp(p) : '£[your price]'}${vat}. ${depLine}\n\nThe full quotation is attached. Any questions, just reply to this email.`}</div>
+      <div className="mailbody">{`Hi ${who(e)},\n\nThanks for sending the details over. The price for ${desc} is ${p ? gbp(p) : '$[your price]'}${vat}. ${depLine}\n\nThe full quotation is attached. Any questions, just reply to this email.`}</div>
       <div className="sendbar">
         <span>The quote PDF is attached. Check-ins go out on day {s.followUpDays.join(', ').replace(/, (\d+)$/, ' and $1')}.</span>
         <button className="btn btn-accent" disabled={busy === 'quote'} aria-busy={busy === 'quote'} onClick={send}><Icon name="send" />Send quote to {who(e)}</button>

@@ -10,7 +10,7 @@ Page-specific rules go in `pages/<page>.md` and override this file for that page
 - **Character.** Plain-spoken, workmanlike, a little warm.
 - **World.** A fab shop: sheet steel, chalk on steel, job sheets, the rust colour of cut steel.
 - **Moments.** The dark pipeline card on the Dashboard and the weekly chart. These carry colour. Everything else stays quiet.
-- **Signature.** Every £ figure, job number and count is set in IBM Plex Mono with tabular figures.
+- **Signature.** Every $ figure, job number and count is set in IBM Plex Mono with tabular figures.
 
 ## Colour
 
@@ -72,7 +72,7 @@ Any new text colour must reach 4.5:1 on every surface it sits on. Input borders,
 - Weights are 400 and 500, with 600 for headings and `b`/`strong`. Never 700 or more.
 - Sentence case everywhere. No uppercase labels with letter spacing.
 - No negative letter spacing below 40px.
-- `font-variant-numeric:tabular-nums` is set on `body`. Money is always whole pounds through `gbp()` (`£48,210`), or `kf()` on chart axes (`£48.2K`).
+- `font-variant-numeric:tabular-nums` is set on `body`. Money is always whole dollars through `gbp()` (`$48,210`), or `kf()` on chart axes (`$48.2K`).
 - No italic for emphasis.
 
 ## Spacing
@@ -158,5 +158,5 @@ An inner radius is the outer radius minus the padding between them, and never be
 
 - The title names the page or the period. No greetings.
 - No exclamation marks, and no full stop on labels, buttons or single-line ledes.
-- Say what changed and compared to what, like `+£4,200 vs last week`.
+- Say what changed and compared to what, like `+$4,200 vs last week`.
 - Use the workshop's own words: enquiry, quote, job, deposit, balance, fitting.

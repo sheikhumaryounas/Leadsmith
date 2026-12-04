@@ -1,7 +1,7 @@
 // Small shared helpers. Money is stored in pence everywhere.
-export const gbp = (pence) => '£' + Math.round((pence || 0) / 100).toLocaleString('en-GB');
+export const gbp = (pence) => '$' + Math.round((pence || 0) / 100).toLocaleString('en-US');
 export const gbp2 = (pence) =>
-  '£' + ((pence || 0) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  '$' + ((pence || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const first = (name) => String(name || '').trim().split(/\s+/)[0] || 'there';
 export const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

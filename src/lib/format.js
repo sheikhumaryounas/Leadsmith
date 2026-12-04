@@ -1,8 +1,8 @@
 // Money comes from the API in pence.
-export const gbp = (pence) => '£' + Math.round((pence || 0) / 100).toLocaleString('en-GB');
+export const gbp = (pence) => '$' + Math.round((pence || 0) / 100).toLocaleString('en-US');
 export const kf = (pence) => {
   const n = (pence || 0) / 100;
-  return n >= 1000 ? `£${Math.round(n / 100) / 10}K` : `£${Math.round(n)}`;
+  return n >= 1000 ? `$${Math.round(n / 100) / 10}K` : `$${Math.round(n)}`;
 };
 export const toPence = (text) => {
   const n = parseFloat(String(text).replace(/[^0-9.]/g, ''));
