@@ -172,7 +172,7 @@ h4{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--ink-2)}
 .btn-demo .tag{font-size:12px;font-weight:500;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px}
 .btn-sm{min-height:32px;padding:4px 12px;font-size:13px;border-radius:var(--r-sm)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--ink-2);font-size:14px;font-weight:500;margin-bottom:16px}
+.back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;margin-bottom:16px}
 .back svg{width:16px;height:16px}
 .linkbtn{background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .link{color:var(--accent-deep);font-weight:600;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:14px}
@@ -280,9 +280,10 @@ td.r,th.r{text-align:right}
 .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 .dsub{font-size:16px;color:var(--ink-2);margin-top:4px}
 .contact{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px;color:var(--ink-2);font-size:13px}
-.contact span{display:inline-flex;align-items:center;gap:8px}
+.contact span{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-xs)}
+.contact{margin-top:12px}
 .contact svg{width:16px;height:16px}
-.next{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:12px;background:var(--accent-tint);border:1px solid var(--accent-line);margin-top:20px;flex-wrap:wrap}
+.next{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:var(--r-card);box-shadow:var(--shadow-sm);background:var(--accent-tint);border:1px solid var(--accent-line);margin-top:20px;flex-wrap:wrap}
 .next.calm{background:var(--surface);border-color:var(--line)}
 .next.good{background:var(--green-tint);border-color:var(--green-line)}
 .next.blue{background:var(--blue-tint);border-color:var(--blue-line)}
@@ -333,7 +334,7 @@ td.r,th.r{text-align:right}
 .dgrid .full{grid-column:1/-1}
 .dcol{display:flex;flex-direction:column;gap:16px}
 .sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.sec-n{width:24px;height:24px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;flex:none}
+.sec-n{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;flex:none}
 .sec-n.warn{background:var(--accent)}
 .sec-h .meta{margin-left:auto;font-size:12px;color:var(--ink-2)}
 .quote{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--line-2);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}
@@ -378,7 +379,7 @@ td.r,th.r{text-align:right}
 .sent{font-size:14px;line-height:1.6;margin:10px 0 14px}
 
 /* action cards */
-.draft{border:2px solid var(--ink);border-radius:12px;background:var(--surface);overflow:hidden}
+.draft{border:1px solid var(--side-line);border-radius:var(--r-panel);background:var(--surface);overflow:hidden;box-shadow:var(--shadow-md)}
 .draft-h{background:var(--side);color:var(--side-ink);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .draft-h p{margin:4px 0 0;font-size:12px;color:var(--side-ink-2)}
 .draft-h .seg{background:transparent;border-color:var(--side-line)}
@@ -388,12 +389,12 @@ td.r,th.r{text-align:right}
 .mailrow span:first-child{color:var(--ink-2)}
 .mailbody{padding:16px 0;font-size:14px;line-height:1.6;white-space:pre-wrap}
 .mailbody.box{background:var(--surface-2);border-radius:8px;padding:12px 16px;margin:12px 0}
-.mail-edit{width:100%;min-height:240px;border:1.5px solid var(--ink);border-radius:8px;padding:12px;margin:12px 0;font:inherit;font-size:14px;line-height:1.55;background:var(--surface);color:var(--ink);resize:vertical}
+.mail-edit{width:100%;min-height:240px;border:1px solid var(--field-line);border-radius:var(--r);padding:12px;margin:12px 0;font:inherit;font-size:14px;line-height:1.55;background:var(--surface);color:var(--ink);resize:vertical}
 .draft-f{background:var(--surface-2);border-top:1px solid var(--line);padding:12px 24px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.price-card{border:2px solid var(--ink)}
+.price-card{border-color:var(--accent-line);box-shadow:var(--shadow-md),0 0 0 3px var(--accent-tint)}
 .price-grid{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:16px;margin-top:16px}
 .field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
-.money{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:8px;padding:0 14px;height:52px;background:var(--surface)}
+.money{display:flex;align-items:center;gap:8px;border:1px solid var(--field-line);border-radius:var(--r);padding:0 14px;height:52px;background:var(--surface)}
 .money span{font-family:var(--mono);font-size:16px;color:var(--ink-2)}
 .money input{border:0;outline:0;background:none;font-family:var(--mono);font-size:24px;width:100%;color:var(--ink)}
 .field select{width:100%;height:52px;border:1px solid var(--field-line);border-radius:8px;padding:0 14px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
@@ -437,7 +438,7 @@ td.r,th.r{text-align:right}
 .dots .d.next{color:var(--accent-deep);font-weight:600} .dots .d.next i{border-color:var(--accent);background:var(--accent-tint)}
 
 /* jobs won */
-.won-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:2px solid var(--ink);margin-bottom:24px}
+.won-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .gtbl{border:1px solid var(--line);border-radius:8px;overflow-x:auto;margin-top:16px}
 .gtbl table{width:100%;min-width:0}
 .gtbl th{padding:10px 14px}
@@ -649,7 +650,7 @@ tbody tr[data-go] td{transition:background-color 120ms var(--ease)}
 .set-nav button[data-to]{background:none;transition:color 150ms var(--ease)}
 .set-nav button[data-to]:hover{background:none;color:var(--ink)}
 .set-nav button[data-to]:hover svg{color:var(--ink-2)}
-.set-nav button.on{color:var(--accent-deep);font-weight:600}
+.set-nav button.on{color:var(--ink);font-weight:500;background:var(--surface)!important;box-shadow:var(--shadow-sm),0 0 0 1px var(--line)}
 .set-nav button.on svg{color:var(--accent)}
 .set-nav button[data-to]:focus-visible{outline-offset:-2px}
 .spy-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 8px 12px;font-size:12px;font-weight:500;color:var(--ink-3)}
@@ -839,3 +840,12 @@ kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--l
 .search:focus-within,.money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v2: fields get an accent focus ring; disabled primary reads as disabled, not faded orange */
+.fl input:focus-visible,.fl select:focus-visible,.fl textarea:focus-visible,.form input:focus-visible,.form textarea:focus-visible,.form select:focus-visible,.inp:focus-visible,.inline-sel:focus-visible,.kv-input:focus-visible,.days input:focus-visible,.notes-ta:focus-visible,.mail-edit:focus-visible,.field select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.fl input,.fl select,.fl textarea,.form input,.form textarea,.form select,.inp,.inline-sel,.kv-input,.notes-ta{border-radius:var(--r)}
+.btn.btn-accent:disabled{background:var(--stripe);color:var(--ink-3);box-shadow:none;opacity:1}
+.set-card{border-radius:var(--r-panel)}
+.set-ic{border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.modal-box{border-radius:var(--r-panel)}
+.modal-bar{padding:10px 10px 10px 20px}
