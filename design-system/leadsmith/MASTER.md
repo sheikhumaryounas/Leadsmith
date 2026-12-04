@@ -147,12 +147,19 @@ The same marks as the marketing site, from `src/components/Logo.jsx` (paths in `
 
 ## Motion
 
-- One easing curve: `--ease: cubic-bezier(.22,1,.36,1)`. No springs.
-- Durations: 120ms press, 150ms hover and toggles, 160 to 240ms tooltips, toasts, modals and the palette, 280 to 420ms content entering.
-- One entrance per page: the page fades in, and grids marked `.stagger` (the bento, stat rows) rise 10px in a 40ms stagger. Chart columns grow once on load. Numbers count up.
-- Animate colour, background, border, opacity and transform only. Never width, height, top or left.
-- Hover changes colour or surface. Only linked tiles and board cards lift, by 1 to 2px. Nothing scales up or glows.
-- Loading spinners and skeleton shimmer are the only loops. `prefers-reduced-motion` turns every animation off.
+Rules follow Emil Kowalski's animation skills (open-design `animate`, `emil-design-eng`).
+
+- **Gate first.** How often is it seen? Opened from the keyboard or 100+ times a day (Ctrl+K palette): no animation. Tens of times a day (hover, filter chips, rows): colour only, 150ms. Occasional (modals, sheets, toasts, save bar): a real entrance and exit. Rare (all caught up): a small delight, the tick draws itself.
+- **Name the purpose** before adding motion: feedback, state, where it came from, or bridging a change. "Looks nice" is not a purpose.
+- **Curves.** `--ease: cubic-bezier(.23,1,.32,1)` for entering, leaving and pressing. `--ease-in-out: cubic-bezier(.77,0,.175,1)` for something moving across the screen. `--ease-drawer: cubic-bezier(.32,.72,0,1)` for bottom sheets. Never ease-in. Linear only for the toast countdown and spinners.
+- **Durations.** Press 140ms. Hover and toggles 150ms. Tooltip 150ms. Pills 200ms. Modal 240ms in, 160ms out. Sheet 320ms in, 200ms out. Page enter 220ms, `.stagger` grids 260ms with 40ms steps, chart columns 320ms with 30ms steps. UI stays under 300ms unless it is a sheet.
+- **Properties.** Transform and opacity, plus colours. Never width, height, top or left. Nothing starts at `scale(0)`: use .97 with opacity 0. The chart columns growing from their baseline are the one exception, they are data.
+- **Exits mirror entrances and are faster.** Modals closed with Esc, the backdrop or Close play `pop-out`. On phones the sheet leaves downwards. A parent that closes a modal after a save skips the exit.
+- **Toasts and toggles use transitions**, so a second trigger retargets instead of restarting.
+- **Hover motion is gated** with `@media (hover:hover) and (pointer:fine)`. On touch, row arrows show all the time.
+- **Tooltips keep their own transform.** A keyframe on an element that is already translated must repeat that translate (`tip-in` keeps `translateX(-50%)`).
+- **Reduced motion is gentler, not none.** At the end of `app.css` the same keyframe names are redefined as plain fades, and press, lift and nudge transforms are dropped. Colour transitions stay. Only spinners, shimmer and the toast countdown stop completely.
+- **Order matters.** `app.css` loads after `styles.css`, so keyframe overrides for reduced motion must live at the end of `app.css`.
 
 ## Accessibility
 
@@ -161,7 +168,8 @@ The same marks as the marketing site, from `src/components/Logo.jsx` (paths in `
 - Every input has a visible `<label>`. Errors sit under the field, have `role="alert"`, and are linked with `aria-invalid` and `aria-describedby`.
 - Buttons that start a request show a busy state (`aria-busy`, a disabled look and a "Saving…" label) until it finishes.
 - Colour never carries meaning alone. Pills have words, confidence chips have a number, board columns have names, and charts have a table.
-- Respect `prefers-reduced-motion`.
+- Respect `prefers-reduced-motion` (see Motion).
+- Dialogs trap Tab: `trapTab` in `ui.jsx` for modals; the palette keeps focus in its search box and arrows move through results.
 
 ## Responsive
 
