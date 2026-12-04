@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '../lib/icons.jsx';
 import { initials, gbp } from '../lib/format.js';
 import { useCountUp } from '../lib/hooks.js';
@@ -24,26 +24,36 @@ export function Confidence({ c }) {
 
 export function Modal({ title, icon, onClose, children, footer, narrow = true, tools }) {
   const box = useRef(null);
+  // Esc, the backdrop and Close play the exit first. A parent that closes the modal itself (after a save) skips it.
+  const [closing, setClosing] = useState(false);
+  const done = useRef(onClose);
+  done.current = onClose;
+  const close = useCallback(() => {
+    if (done.closing) return;
+    done.closing = true;
+    setClosing(true);
+    setTimeout(() => done.current(), window.matchMedia('(max-width:560px)').matches ? 200 : 160);
+  }, []);
   useEffect(() => {
     const prev = document.activeElement;
     // Start on the first field, then a checked radio, then the main action, and only then Close.
     const q = (s) => box.current?.querySelector(s);
     const el = q('.modal-body input:not([type=radio]), .modal-body textarea, .modal-body select') || q('.modal-body input:checked') || q('.modal-foot .btn-accent') || q('[data-close]');
     el?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && close();
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       if (prev?.isConnected) prev.focus();
     };
-  }, [onClose]);
+  }, [close]);
   return (
-    <div className="modal">
-      <div className="modal-bg" onClick={onClose} />
+    <div className={`modal ${closing ? 'closing' : ''}`}>
+      <div className="modal-bg" onClick={close} />
       <div className={`modal-box ${narrow ? 'narrow' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} ref={box}>
         <div className="modal-bar">
           <span className="mt">{icon && <Icon name={icon} />}{title}</span>
-          <div className="btnrow">{tools}<button className="btn btn-bar btn-sm" data-close onClick={onClose}>Close</button></div>
+          <div className="btnrow">{tools}<button className="btn btn-bar btn-sm" data-close onClick={close}>Close</button></div>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

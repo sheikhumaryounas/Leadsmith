@@ -35,7 +35,9 @@
   --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   /* shape + motion */
   --r-sm:8px; --r:10px; --r-card:14px; --r-panel:18px;
-  --ease:cubic-bezier(.22,1,.36,1);
+  --ease:cubic-bezier(.23,1,.32,1);          /* strong ease-out: enter, exit, press */
+  --ease-in-out:cubic-bezier(.77,0,.175,1);  /* something moving across the screen */
+  --ease-drawer:cubic-bezier(.32,.72,0,1);   /* bottom sheets */
 }
 [data-theme="dark"]{
   color-scheme:dark;
@@ -141,7 +143,7 @@ a{color:inherit}
 .icon-btn svg{width:18px;height:18px}
 .icon-btn .badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-family:var(--mono);font-size:11px;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .theme-ic{display:grid;place-items:center}
-.theme-ic svg{grid-area:1/1;transition:transform 300ms var(--ease),opacity 200ms var(--ease)}
+.theme-ic svg{grid-area:1/1;transition:transform 250ms var(--ease),opacity 200ms var(--ease)}
 .theme-ic .moon{opacity:0;transform:rotate(-60deg) scale(.6)}
 [data-theme="dark"] .theme-ic .sun{opacity:0;transform:rotate(60deg) scale(.6)}
 [data-theme="dark"] .theme-ic .moon{opacity:1;transform:none}
@@ -267,7 +269,8 @@ td.r,th.r{text-align:right}
 .kcard{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow-xs);color:inherit;text-decoration:none;transition:border-color 150ms var(--ease),box-shadow 200ms var(--ease),transform 200ms var(--ease)}
 .kcard .kh{display:flex;align-items:center;gap:8px;min-width:0}
 .kcard .kh .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kcard:hover{border-color:var(--line-2);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.kcard:hover{border-color:var(--line-2);box-shadow:var(--shadow-md)}
+@media (hover:hover) and (pointer:fine){.kcard:hover{transform:translateY(-1px)}}
 .kcard .n{font-weight:500;font-size:14px}
 .kcard .j{font-size:12px;color:var(--ink-2)}
 .kcard .f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--divider);gap:8px}
@@ -518,7 +521,7 @@ td.r,th.r{text-align:right}
 .focus p b{color:var(--ink);font-weight:500}
 .focus-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:16px}
 .focus-acts .btn-accent svg{transition:transform 200ms var(--ease)}
-.focus-acts .btn-accent:hover svg{transform:translateX(3px)}
+@media (hover:hover) and (pointer:fine){.focus-acts .btn-accent:hover svg{transform:translateX(3px)}}
 
 /* KPI tiles */
 .tile{position:relative;text-align:left;padding:20px 24px;display:flex;flex-direction:column;gap:6px;color:inherit;transition:border-color 150ms var(--ease),box-shadow 200ms var(--ease),transform 200ms var(--ease)}
@@ -546,7 +549,8 @@ td.r,th.r{text-align:right}
 .todo button > span:not(.avatar),.cash button > span:not(.avatar):not(.amt){flex:1;min-width:0}
 .todo b,.cash b{display:block;font-weight:500}
 .todo small,.cash small{display:block;font-size:13px;color:var(--ink-3)}
-.row-go{width:16px;height:16px;color:var(--ink-3);flex:none;opacity:0;transform:translateX(-4px);transition:opacity 150ms var(--ease),transform 150ms var(--ease)}
+.row-go{width:16px;height:16px;color:var(--ink-3);flex:none;transition:opacity 150ms var(--ease),transform 150ms var(--ease)}
+@media (hover:hover) and (pointer:fine){.row-go{opacity:0;transform:translateX(-4px)}}
 .todo button:hover .row-go,.todo button:focus-visible .row-go{opacity:1;transform:none}
 .cash .amt{font-family:var(--display);font-weight:500}
 .cash-tot{display:flex;justify-content:space-between;gap:12px;padding:16px 8px 0;border-top:1px solid var(--line);font-weight:600}
@@ -595,11 +599,10 @@ td.r,th.r{text-align:right}
   .bento > .tile{grid-column:span 6}
   .bento > .tile:nth-of-type(3){grid-column:1/-1}
 }
-@media (hover:hover){
+@media (hover:hover) and (pointer:fine){
   .tile:hover{border-color:var(--line-2);box-shadow:var(--shadow-md);transform:translateY(-2px)}
   .tile:hover .tile-go{opacity:1;transform:none}
 }
-@media (prefers-reduced-motion:reduce){.cbar i,.meter-track i,.ctip{animation:none!important}}
 
 /* visual polish */
 .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none;letter-spacing:.02em;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent)}
@@ -626,12 +629,12 @@ td.r,th.r{text-align:right}
 .pipe-cols .pm{display:block;font-size:12px;color:var(--side-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.pipe-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe-cols button:nth-child(3){border-left:0;padding-left:0}.pipe-cols button:nth-child(n+3){border-top:1px solid var(--side-line)}}
 .hero-tx{min-width:0}
-.btn{transition:filter 150ms var(--ease),background-color 150ms var(--ease),border-color 150ms var(--ease),transform 120ms var(--ease)}
-.btn:active{transform:scale(.98)}
+.btn{transition:filter 150ms var(--ease),background-color 150ms var(--ease),border-color 150ms var(--ease),transform 140ms var(--ease)}
+.btn:active{transform:scale(.97)}
 tbody tr[data-go] td{transition:background-color 120ms var(--ease)}
 .empty-art{display:block;width:72px;height:72px;margin:0 auto 12px}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#view.enter{animation:enter 300ms var(--ease) both}
+#view.enter{animation:enter 220ms var(--ease) both}
 
 /* settings */
 .set-wrap{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:24px}
@@ -834,8 +837,6 @@ kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--l
   .shot button:hover{border-color:var(--ink-3)}
 }
 .search:focus-within,.money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
-
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* v2: fields get an accent focus ring; disabled primary reads as disabled, not faded orange */
 .fl input:focus-visible,.fl select:focus-visible,.fl textarea:focus-visible,.form input:focus-visible,.form textarea:focus-visible,.form select:focus-visible,.inp:focus-visible,.inline-sel:focus-visible,.kv-input:focus-visible,.days input:focus-visible,.notes-ta:focus-visible,.mail-edit:focus-visible,.field select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
