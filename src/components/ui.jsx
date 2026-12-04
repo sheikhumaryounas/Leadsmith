@@ -4,14 +4,11 @@ import { initials, gbp } from '../lib/format.js';
 import { useCountUp } from '../lib/hooks.js';
 import { STAGES } from '../lib/status.js';
 
-const AV = [['#fbe9df', '#9a3b10'], ['#e4ecf6', '#24477a'], ['#e2f0e7', '#1a5c38'], ['#f6edd5', '#6e4f0b'], ['#e6e9ed', '#3d4752'], ['#f0ede7', '#4a4d52']];
-
-// The same name always gets the same colour.
+// The same name always gets the same colour. Six tones, defined as tokens so they work in both themes.
 export function Avatar({ name, size = '' }) {
   let h = 0;
   for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const [bg, fg] = AV[h % AV.length];
-  return <span className={`avatar ${size}`} style={{ background: bg, color: fg }} aria-hidden="true">{initials(name)}</span>;
+  return <span className={`avatar av-${h % 6} ${size}`} aria-hidden="true">{initials(name)}</span>;
 }
 
 export const StagePill = ({ stage }) => {
@@ -71,9 +68,9 @@ export function ErrorBox({ error, onRetry }) {
 
 export const EmptyArt = () => (
   <svg className="empty-art" viewBox="0 0 72 72" aria-hidden="true">
-    <circle cx="36" cy="36" r="34" fill="#e2f0e7" />
-    <circle cx="36" cy="36" r="24" fill="#fff" />
-    <path d="m26 37 7 7 14-15" fill="none" stroke="#1f6b42" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="36" cy="36" r="34" style={{ fill: 'var(--green-tint)' }} />
+    <circle cx="36" cy="36" r="24" style={{ fill: 'var(--surface)' }} />
+    <path d="m26 37 7 7 14-15" fill="none" style={{ stroke: 'var(--green)' }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 

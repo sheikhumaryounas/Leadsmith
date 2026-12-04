@@ -83,6 +83,30 @@ export function useDebounced(fn, ms = 600) {
   }, [ms]);
 }
 
+// Light or dark. 'system' follows the device until the person picks one. index.html applies it before paint.
+export function useTheme() {
+  const [pref, setPref] = useStored('leadsmith-theme', 'system');
+  const media = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const [sysDark, setSysDark] = useState(() => !!media?.matches);
+  useEffect(() => {
+    if (!media) return undefined;
+    const on = (e) => setSysDark(e.matches);
+    media.addEventListener?.('change', on);
+    return () => media.removeEventListener?.('change', on);
+  }, [media]);
+  const theme = pref === 'system' ? (sysDark ? 'dark' : 'light') : pref;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theming');
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0c0d' : '#131416');
+    const t = setTimeout(() => root.classList.remove('theming'), 320);
+    return () => clearTimeout(t);
+  }, [theme]);
+  const toggle = useCallback(() => setPref(theme === 'dark' ? 'light' : 'dark'), [theme, setPref]);
+  return { theme, toggle };
+}
+
 export function useStored(key, initial) {
   const [value, setValue] = useState(() => {
     try {

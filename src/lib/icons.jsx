@@ -36,6 +36,12 @@ const PATHS = {
   play: ["<path d=\"M7 5v14l11-7z\"></path>", 2],
   copy: ["<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"></rect><path d=\"M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1\"></path>", 1.7],
   dl: ["<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path>", 1.8],
+  sun: ["<circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"></path>", 1.7],
+  moon: ["<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"></path>", 1.7],
+  arrow: ["<path d=\"M5 12h14M13 6l6 6-6 6\"></path>", 1.8],
+  up: ["<path d=\"M7 17 17 7M8 7h9v9\"></path>", 1.8],
+  enter: ["<path d=\"M20 5v7a3 3 0 0 1-3 3H5\"></path><path d=\"m9 11-4 4 4 4\"></path>", 1.8],
+  logout: ["<path d=\"M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3\"></path><path d=\"M10 8l-4 4 4 4M6 12h10\"></path>", 1.7],
 };
 
 export function Icon({ name, className, title }) {

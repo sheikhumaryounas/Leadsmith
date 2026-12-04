@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../lib/icons.jsx';
 import { useApp } from '../lib/app-context.jsx';
-import { useStored } from '../lib/hooks.js';
+import { useStored, useTheme } from '../lib/hooks.js';
 import { NewEnquiryModal } from './NewEnquiryModal.jsx';
+import { CommandPalette } from './CommandPalette.jsx';
 import { Modal } from './ui.jsx';
 import { LogoTile } from './Logo.jsx';
 
@@ -12,8 +13,21 @@ const NAV = [
   ['Money', [['/quotes', 'Quotes', 'doc', 'quotes'], ['/jobs', 'Jobs', 'wrench', 'jobsOpen']]],
 ];
 const WORKSHOP_NAV = [['Workshop', [['/jobs', 'Jobs', 'wrench', null]]]];
-const KEYS = [['Dashboard', '0'], ['Today', '1'], ['All enquiries', '2'], ['Follow-ups', '3'], ['Quotes', '4'], ['Jobs', '5'], ['Weekly report', '6'], ['Settings', ','], ['Hide or show sidebar', '['], ['Add enquiry', 'N'], ['Shortcuts', '?'], ['Close', 'Esc']];
+const KEYS = [['Search and commands', 'Ctrl K'], ['Dashboard', '0'], ['Today', '1'], ['All enquiries', '2'], ['Follow-ups', '3'], ['Quotes', '4'], ['Jobs', '5'], ['Weekly report', '6'], ['Settings', ','], ['Hide or show sidebar', '['], ['Light or dark', 'T'], ['Add enquiry', 'N'], ['Shortcuts', '?'], ['Close', 'Esc']];
 const ROUTES = { 0: '/', 1: '/today', 2: '/enquiries', 3: '/follow-ups', 4: '/quotes', 5: '/jobs', 6: '/report' };
+const PAGES = [
+  { to: '/', label: 'Dashboard', icon: 'grid', key: '0' },
+  { to: '/today', label: 'Today', icon: 'cal', key: '1' },
+  { to: '/enquiries', label: 'All enquiries', icon: 'inbox', key: '2' },
+  { to: '/follow-ups', label: 'Follow-ups', icon: 'clock', key: '3' },
+  { to: '/quotes', label: 'Quotes', icon: 'doc', key: '4' },
+  { to: '/jobs', label: 'Jobs', icon: 'wrench', key: '5' },
+  { to: '/report', label: 'Weekly report', icon: 'chart', key: '6' },
+  { to: '/settings', label: 'Settings', icon: 'sliders', key: ',' },
+];
+const TITLES = [[/^\/$/, 'Dashboard'], [/^\/today/, 'Today'], [/^\/enquiries\/./, 'Enquiry'], [/^\/enquiries/, 'All enquiries'], [/^\/quotes/, 'Quotes'], [/^\/follow-ups/, 'Follow-ups'], [/^\/jobs\/./, 'Job'], [/^\/jobs/, 'Jobs'], [/^\/report/, 'Weekly report'], [/^\/settings/, 'Settings']];
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
+const MOD = isMac ? '⌘' : 'Ctrl';
 
 function NavItem({ to, label, icon, count, hot, end }) {
   return (
@@ -26,33 +40,57 @@ function NavItem({ to, label, icon, count, hot, end }) {
   );
 }
 
+const ThemeIcon = () => (
+  <span className="theme-ic" aria-hidden="true"><Icon name="sun" className="sun" /><Icon name="moon" className="moon" /></span>
+);
+
 export function Layout() {
   const { user, business, counts, refreshCounts } = useApp();
   const [mini, setMini] = useStored('leadsmith-sidebar-mini', false);
   const [adding, setAdding] = useState(false);
   const [keys, setKeys] = useState(false);
+  const [cmd, setCmd] = useState(false);
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const office = user?.role !== 'jobsheets';
+  const title = (TITLES.find(([re]) => re.test(location.pathname)) || [null, ''])[1];
 
   useEffect(() => { refreshCounts(); window.scrollTo(0, 0); }, [location.pathname, refreshCounts]);
 
   const onKey = useCallback((e) => {
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      setCmd((v) => !v);
+      return;
+    }
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
     if (typing || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.modal')) return;
     if (e.key === '[') setMini(!mini);
     else if (e.key === '?') setKeys(true);
+    else if (e.key === 't' || e.key === 'T') toggle();
+    else if (e.key === '/') { e.preventDefault(); setCmd(true); }
     else if (!office) return;
     else if (ROUTES[e.key]) navigate(ROUTES[e.key]);
     else if (e.key === ',') navigate('/settings');
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setAdding(true); }
-  }, [mini, setMini, navigate, office]);
+  }, [mini, setMini, navigate, office, toggle]);
   useEffect(() => {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onKey]);
 
+  const pages = useMemo(() => (office ? PAGES : PAGES.filter((p) => p.to === '/jobs')), [office]);
+  const actions = useMemo(() => [
+    ...(office ? [{ label: 'Add an enquiry', icon: 'plus', key: 'N', run: () => setAdding(true) }] : []),
+    { label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', icon: theme === 'dark' ? 'sun' : 'moon', key: 'T', run: toggle },
+    { label: mini ? 'Show the sidebar' : 'Hide the sidebar', icon: 'board', key: '[', run: () => setMini(!mini) },
+    { label: 'Keyboard shortcuts', icon: 'kbd', key: '?', run: () => setKeys(true) },
+  ], [office, theme, toggle, mini, setMini]);
+
   const hot = { needsYou: true };
+  const need = counts?.needsYou || 0;
+  const initials = (user?.name || 'Dave Hartley').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
   return (
     <div className={`app ${mini ? 'mini' : ''}`}>
       <a className="skip" href="#main">Skip to content</a>
@@ -67,8 +105,8 @@ export function Layout() {
           </button>
         </div>
         {office && (
-          <button className="add-btn" onClick={() => setAdding(true)} aria-label="Add enquiry" title="Add enquiry">
-            <Icon name="plus" /><span className="txt">Add enquiry</span>
+          <button className="add-btn" onClick={() => setAdding(true)} aria-label="Add enquiry" title="Add enquiry (N)">
+            <Icon name="plus" /><span className="txt">Add enquiry</span><kbd aria-hidden="true">N</kbd>
           </button>
         )}
         <nav className="nav" aria-label="Main">
@@ -83,18 +121,47 @@ export function Layout() {
           ))}
         </nav>
         <div className="side-foot">
-          {office && <div className="nav"><NavItem to="/settings" label="Settings" icon="sliders" /></div>}
+          {office && <div className="nav"><NavItem to="/report" label="Weekly report" icon="chart" /><NavItem to="/settings" label="Settings" icon="sliders" /></div>}
           <div className="who">
-            <div className="av">{(user?.name || 'Dave Hartley').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</div>
+            <div className="av" aria-hidden="true">{initials}</div>
             <div className="who-txt"><b>{user?.name || 'Dave Hartley'}</b><span>{user?.email || 'dave@ridgewayfab.co.uk'}</span></div>
           </div>
         </div>
       </aside>
-      <main className="main" id="main" tabIndex={-1}><div className="wrap"><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
+      <div className="main-col">
+        <header className="topbar">
+          <div className="topbar-in">
+            <div className="crumbs">
+              <span className="top-logo"><LogoTile /></span>
+              <span className="crumb-biz">{business?.name || 'Ridgeway Fabrication'}</span>
+              <Icon name="next" className="crumb-sep" />
+              <b>{title}</b>
+            </div>
+            <div className="tb-right">
+              <button className="cmdk" onClick={() => setCmd(true)} aria-label="Search and commands" aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}>
+                <Icon name="search" /><span>{office ? 'Search or jump to…' : 'Jump to…'}</span><kbd>{MOD} K</kbd>
+              </button>
+              {office && (
+                <button className="icon-btn" onClick={() => navigate('/today')} aria-label={need ? `Today, ${need} need you` : 'Today'} title="Needs you">
+                  <Icon name="bell" />{need ? <span className="badge" aria-hidden="true">{need}</span> : null}
+                </button>
+              )}
+              <button className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={`${theme === 'dark' ? 'Light' : 'Dark'} mode (T)`}>
+                <ThemeIcon />
+              </button>
+              {office && (
+                <button className="icon-btn tb-add" onClick={() => setAdding(true)} aria-label="Add enquiry"><Icon name="plus" /></button>
+              )}
+            </div>
+          </div>
+        </header>
+        <main className="main" id="main" tabIndex={-1}><div className="wrap" key={location.pathname}><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
+      </div>
+      {cmd && <CommandPalette onClose={() => setCmd(false)} pages={pages} actions={actions} searchEnquiries={office} />}
       {adding && <NewEnquiryModal onClose={() => setAdding(false)} onCreated={(e) => { setAdding(false); refreshCounts(); navigate(`/enquiries/${e.id}`); }} />}
       {keys && (
         <Modal title="Keyboard shortcuts" icon="kbd" onClose={() => setKeys(false)}>
-          <div className="keys">{KEYS.map(([l, k]) => <div key={l}><span>{l}</span><kbd>{k}</kbd></div>)}</div>
+          <div className="keys">{KEYS.map(([l, k]) => <div key={l}><span>{l}</span><kbd>{k.replace('Ctrl', MOD)}</kbd></div>)}</div>
         </Modal>
       )}
     </div>
