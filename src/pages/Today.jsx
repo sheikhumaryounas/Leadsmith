@@ -5,7 +5,7 @@ import { useLoad } from '../lib/hooks.js';
 import { fLong } from '../lib/format.js';
 import { needMessage } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
-import { Avatar, ErrorBox, EmptyArt, ListSkeleton } from '../components/ui.jsx';
+import { Avatar, ErrorBox, EmptyImg, ListSkeleton } from '../components/ui.jsx';
 import { EnquiryTable, FilterChips, FILTERS, matches } from '../components/EnquiryTable.jsx';
 
 export function Search({ value, onChange }) {
@@ -51,7 +51,7 @@ export default function Today() {
               );
             })}
           </div>
-        ) : <div className="card empty"><EmptyArt /><b>You’re all caught up</b>Leadsmith is chasing the rest.</div>}
+        ) : <div className="card empty"><EmptyImg name="today" /><b>You’re all caught up</b>Leadsmith is chasing the rest.</div>}
         <p className="note">Nothing is sent to a customer until you approve it.</p>
       </section>
       <section className="card sec list-card">

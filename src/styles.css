@@ -629,7 +629,8 @@ td.r,th.r{text-align:right}
 .btn{transition:filter 150ms var(--ease),background-color 150ms var(--ease),border-color 150ms var(--ease),transform 120ms var(--ease)}
 .btn:active{transform:scale(.98)}
 tbody tr[data-go] td{transition:background-color 120ms var(--ease)}
-.empty-art{display:block;width:72px;height:72px;margin:0 auto 12px}
+.empty-img{display:block;width:112px;height:112px;margin:0 auto 16px;border-radius:var(--r-card);object-fit:cover;background:var(--surface-2);outline:1px solid var(--line);outline-offset:-1px}
+[data-theme="dark"] .empty-img{filter:brightness(.82) saturate(.9)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #view.enter{animation:enter 300ms var(--ease) both}
 

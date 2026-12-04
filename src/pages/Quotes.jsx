@@ -5,7 +5,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { gbp, fD, fW } from '../lib/format.js';
 import { nextShort, who } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
-import { Avatar, StagePill, Confidence, ErrorBox, ListSkeleton } from '../components/ui.jsx';
+import { Avatar, StagePill, Confidence, ErrorBox, EmptyImg, ListSkeleton } from '../components/ui.jsx';
 
 export function Quotes() {
   const navigate = useNavigate();
@@ -42,7 +42,7 @@ export function Quotes() {
                 <td className="r t-meta"><a className="btn btn-ghost btn-sm" href={pdfUrl(`/enquiries/${e.id}/quote.pdf`)} target="_blank" rel="noreferrer" onClick={(ev) => ev.stopPropagation()}><Icon name="doc" />PDF</a></td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={7} className="empty"><b>No quotes yet</b>When you send a quote it shows up here.</td></tr>}
+            {!rows.length && <tr><td colSpan={7} className="empty"><EmptyImg name="quotes" /><b>No quotes yet</b>When you send a quote it shows up here.</td></tr>}
           </tbody>
         </table>
       </div>

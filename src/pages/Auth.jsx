@@ -26,6 +26,7 @@ function AuthShell({ children }) {
   return (
     <div className="auth">
       <aside className="auth-side">
+        <img className="auth-scene" src="/img/auth-scene.webp" width="768" height="960" alt="" fetchpriority="high" decoding="async" />
         <div className="auth-side-in">
           <span className="auth-logo"><Wordmark /></span>
           <h2>From enquiry to booked job, without the chasing</h2>
