@@ -76,7 +76,7 @@ function WeeklyChart({ weekly }) {
                 onBlur={() => setHover(null)}
               >
                 {hi && hover !== i && <b style={{ bottom: `calc(${h}% + 8px)` }}>{kf(w.value)}</b>}
-                <i style={{ height: `${h}%`, animationDelay: `${i * 35}ms` }} />
+                <i style={{ height: `${h}%`, animationDelay: `${i * 30}ms` }} />
                 {hover === i && (
                   <span className="ctip" role="tooltip" style={{ bottom: `calc(${Math.max(h, 2)}% + 10px)` }}>
                     <small>Week of {fD(w.weekOf)}{w.current ? ', so far' : ''}</small>

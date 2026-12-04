@@ -158,6 +158,8 @@
 
 /* Settings: sticky save bar while there are unsaved changes */
 .savebar{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 12px 12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow-md);animation:enter 200ms var(--ease) both}
+.savebar{transition:opacity 220ms var(--ease),transform 220ms var(--ease)}
+@starting-style{.savebar{opacity:0;transform:translateY(8px)}}
 .savebar span{font-size:13px;color:var(--side-ink-2)}
 .savebar .btn-ghost{background:transparent;border-color:var(--side-line);color:var(--bg)}
 .savebar .btn-ghost:hover{background:var(--side-hi)}
@@ -306,4 +308,9 @@
   .toast,.theme-ic svg{transition-property:opacity!important}
   .toast{transform:translate(-50%,0)}
   .theme-ic svg{transform:none!important}
+  @keyframes tip-in{from{opacity:0}to{opacity:1}}
+  .ctip{transform:translateX(-50%)}
+  .focus-ok path{animation:none;stroke-dashoffset:0}
+  .savebar{transition-property:opacity}
+  @starting-style{.savebar{transform:none}}
 }
