@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { Icon } from '../lib/icons.jsx';
 import { useApp } from '../lib/app-context.jsx';
 import { useStored, useTheme } from '../lib/hooks.js';
@@ -26,6 +26,20 @@ const PAGES = [
   { to: '/settings', label: 'Settings', icon: 'sliders', key: ',' },
 ];
 const TITLES = [[/^\/$/, 'Dashboard'], [/^\/today/, 'Today'], [/^\/enquiries\/./, 'Enquiry'], [/^\/enquiries/, 'All enquiries'], [/^\/quotes/, 'Quotes'], [/^\/follow-ups/, 'Follow-ups'], [/^\/jobs\/./, 'Job'], [/^\/jobs/, 'Jobs'], [/^\/report/, 'Weekly report'], [/^\/settings/, 'Settings']];
+const BACK = { Dashboard: 'Dashboard', Today: 'Today', 'All enquiries': 'all enquiries', Quotes: 'quotes', 'Follow-ups': 'follow-ups', Jobs: 'jobs', 'Weekly report': 'the weekly report', Settings: 'Settings', Job: 'the job', Enquiry: 'the enquiry' };
+
+// "Back to …" names the page you came from and returns there, filters and all. Opened from a link or a
+// new tab, it falls back to the list the page belongs to.
+export function Back({ to, label }) {
+  const navigate = useNavigate();
+  const from = useOutletContext()?.from;
+  const t = from && (TITLES.find(([re]) => re.test(from.pathname)) || [])[1];
+  if (!t) return <Link className="back" to={to}><Icon name="back" />{label}</Link>;
+  const href = from.pathname + from.search;
+  const go = (ev) => { if (ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); navigate(-1); } };
+  return <Link className="back" to={href} onClick={go}><Icon name="back" />Back to {BACK[t] || t}</Link>;
+}
+
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
 const MOD = isMac ? '⌘' : 'Ctrl';
 
@@ -54,6 +68,10 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const office = user?.role !== 'jobsheets';
+  // The page before this one, for Back links.
+  const trail = useRef({ cur: location, prev: null });
+  if (trail.current.cur.pathname !== location.pathname) trail.current = { cur: location, prev: trail.current.cur };
+  else trail.current.cur = location;
   // A page opened with a shortcut key appears at once; one opened with a click fades in.
   const keyNav = useRef(null);
   const go = useCallback((to) => { keyNav.current = to; navigate(to); }, [navigate]);
@@ -158,7 +176,7 @@ export function Layout() {
             </div>
           </div>
         </header>
-        <main className="main" id="main" tabIndex={-1}><div className={`wrap ${keyNav.current === location.pathname ? 'instant' : ''}`} key={location.pathname}><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
+        <main className="main" id="main" tabIndex={-1}><div className={`wrap ${keyNav.current === location.pathname ? 'instant' : ''}`} key={location.pathname}><Outlet context={{ openNew: () => setAdding(true), from: trail.current.prev }} /></div></main>
       </div>
       {cmd && <CommandPalette onClose={() => setCmd(false)} pages={pages} actions={actions} searchEnquiries={office} />}
       {adding && <NewEnquiryModal onClose={() => setAdding(false)} onCreated={(e) => { setAdding(false); refreshCounts(); navigate(`/enquiries/${e.id}`); }} />}

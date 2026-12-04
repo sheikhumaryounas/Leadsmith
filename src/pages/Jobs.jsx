@@ -8,6 +8,7 @@ import { JOB_STATE, jobSub } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { ErrorBox, ListSkeleton, DetailSkeleton } from '../components/ui.jsx';
 import { HOLD_MS } from '../lib/app-context.jsx';
+import { Back } from '../components/Layout.jsx';
 
 const LANES = [['dep', 'var(--amber)'], ['work', 'var(--blue)'], ['fitted', 'var(--accent)'], ['done', 'var(--green)']];
 
@@ -135,7 +136,7 @@ export function JobDetail() {
   );
   return (
     <>
-      <Link className="back" to="/jobs"><Icon name="back" />All jobs</Link>
+      <Back to="/jobs" label="All jobs" />
       <div className="won-head">
         <div>
           <div className="btnrow"><span className="pill p-won"><Icon name="check" />Won {fD(j.wonAt)}</span><span className="mono muted">Job {j.number}</span>{office && j.enquiry && <Link className="link" style={{ fontSize: 13 }} to={`/enquiries/${j.enquiry}`}>View enquiry</Link>}</div>

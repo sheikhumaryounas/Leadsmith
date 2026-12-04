@@ -7,6 +7,7 @@ import { gbp, fD, fW, fRel, plural, toPence, first, fRelIn } from '../lib/format
 import { who, nextShort } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { Confidence, ErrorBox, Modal, Seg, DetailSkeleton, keepTyped } from '../components/ui.jsx';
+import { Back } from '../components/Layout.jsx';
 
 const RANK = { needs_info: 1, waiting: 2, ready: 3, quoted: 4, won: 5, lost: 5 };
 const STEPS = ['New enquiry', 'Needs your OK', 'Waiting on customer', 'Ready to price', 'Quote sent', 'Won or lost'];
@@ -96,7 +97,7 @@ function DraftCard({ e, act, busy, toast }) {
       </div>
       <div className="draft-b">
         <div className="mailrow"><span>To</span><span>{e.email ? `${e.name} <${e.email}>` : <em className="muted">No email address. Copy the reply and send it yourself.</em>}</span></div>
-        <div className="mailrow"><span>Subject</span><span>Re: your {e.job.toLowerCase()} enquiry</span></div>
+        <div className="mailrow"><span>Subject</span><span>Re: your enquiry, {e.job}</span></div>
         {editing
           ? <textarea className="mail-edit" value={text} onChange={(ev) => setText(ev.target.value)} aria-label="Edit reply" maxLength={5000} autoFocus />
           : <div className="mailbody">{e.draft?.text}</div>}
@@ -155,7 +156,7 @@ function WaitingCard({ e, act, busy }) {
 
 function describe(e) {
   const parts = e.details.filter((d) => d.key !== 'Job').map((d) => `${d.key.toLowerCase()} ${d.value}`);
-  return `${e.job.toLowerCase()}${parts.length ? `, ${parts.join(', ')}` : ''}`;
+  return `${e.job}${parts.length ? `, ${parts.join(', ')}` : ''}`;
 }
 
 function PriceCard({ e, act, busy, business }) {
@@ -336,7 +337,7 @@ export default function EnquiryDetail() {
 
   return (
     <>
-      <button className="back" onClick={() => navigate(live ? '/today' : '/enquiries')}><Icon name="back" />{live ? 'Back to Today' : 'All enquiries'}</button>
+      <Back to={live ? '/today' : '/enquiries'} label={live ? 'Back to Today' : 'All enquiries'} />
       <div className="dhead">
         <div>
           <h1>{e.name}</h1>

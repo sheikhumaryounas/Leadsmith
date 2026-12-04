@@ -166,6 +166,9 @@ Rules follow Emil Kowalski's animation skills (open-design `animate`, `emil-desi
 - **Going somewhere is a link, doing something is a button.** Table rows carry a `.row-link` on the name, stretched over the row, so click, middle-click and "open in new tab" work. Board cards, dashboard tiles, todo and cash rows, "Open Today" and the bell are `<Link>`s.
 - **Filters live in the URL.** Enquiries `?filter=`, Today `?filter=`, Jobs `?show=`, Weekly report `?ago=` (weeks back).
 - **Nothing irreversible happens in one click.** Emails, Mark as won and the job payment and fitting steps wait 5 seconds with an Undo (`hold`). A new form address and removing a teammate ask first (`ConfirmModal`, focus on the safe choice). Modals holding typed text ask before discarding it (`keepTyped`).
+- **Leaving Settings with unsaved changes asks first** (`useBlocker`; the app runs on a data router with one catch-all route). Closing the tab is covered by `beforeunload`.
+- **Back returns where you came from.** `<Back>` in `Layout.jsx` names the previous page ("Back to quotes") and goes back in history, filters intact. Opened directly, it falls back to the page's own list.
+- **Customer words keep their casing.** Job names appear as typed in email subjects and quote lines.
 - **Autosave never drops a change.** `useDebounced` sends a waiting save when the page closes or the person moves on.
 - **Shortcut keys open pages instantly**, a click fades the page in. Dashboard figures show their value at once and only roll when they change.
 

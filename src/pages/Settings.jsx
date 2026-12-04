@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useBlocker } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/app-context.jsx';
 import { useLoad } from '../lib/hooks.js';
@@ -157,6 +158,8 @@ export default function Settings() {
   const { business, user, setBusiness, toast } = useApp();
   const [f, setF] = useState(() => toForm(business));
   const [dirty, setDirty] = useState(false);
+  // Moving to another page with unsaved changes asks first (closing the tab is covered by beforeunload)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname);
   const [saving, setSaving] = useState(false);
   const [newArea, setNewArea] = useState('');
   const [areaErr, setAreaErr] = useState('');
@@ -327,6 +330,11 @@ export default function Settings() {
             <div className="sub-label">Sent emails</div>
             <Mails />
           </Card>
+          {blocker.state === 'blocked' && (
+            <ConfirmModal title="Leave without saving?" cta="Leave without saving" onClose={() => blocker.reset?.()} onConfirm={() => blocker.proceed?.()}>
+              Your changes to Settings haven’t been saved. Stay to save them, or leave and lose them.
+            </ConfirmModal>
+          )}
           {dirty && (
             <div className="savebar" role="region" aria-label="Unsaved changes">
               <span>You have unsaved changes</span>

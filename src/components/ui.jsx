@@ -85,7 +85,7 @@ export function ConfirmModal({ title, children, cta, onConfirm, onClose }) {
   return (
     <Modal title={title} onClose={onClose} footer={<>
       <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-      <button className="btn btn-danger" onClick={() => { onClose(); onConfirm(); }}>{cta}</button>
+      <button className="btn btn-danger" onClick={() => { onConfirm(); onClose(); }}>{cta}</button>
     </>}>
       <p style={{ margin: 0 }}>{children}</p>
     </Modal>

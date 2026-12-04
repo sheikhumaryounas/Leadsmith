@@ -31,7 +31,7 @@ export function enquiryView(e) {
 
 function describe(e) {
   const parts = e.details.filter((d) => d.key !== 'Job').map((d) => `${d.key.toLowerCase()} ${d.value}`);
-  return `${e.job.toLowerCase()}${parts.length ? `, ${parts.join(', ')}` : ''}`;
+  return `${e.job}${parts.length ? `, ${parts.join(', ')}` : ''}`;
 }
 
 export async function createEnquiry(b, input) {
@@ -81,7 +81,7 @@ export async function approveQuestions(e, b) {
   need(e, 'needs_info');
   if (!e.pending.length) throw conflict('Nothing is missing, so there is nothing to ask.');
   const text = e.draft?.text || questionsDraft(e, b);
-  const mail = await sendMail({ business: b, enquiry: e, to: e.email, subject: `Re: your ${e.job.toLowerCase()} enquiry`, text, kind: 'questions' });
+  const mail = await sendMail({ business: b, enquiry: e, to: e.email, subject: `Re: your enquiry, ${e.job}`, text, kind: 'questions' });
   e.status = 'waiting';
   e.questionsSentAt = new Date();
   e.nudgeAt = new Date(Date.now() + (b.settings.nudgeAfterHours || 48) * 3600000);
@@ -92,7 +92,7 @@ export async function approveQuestions(e, b) {
 
 export async function sendNudge(e, b) {
   need(e, 'waiting');
-  const mail = await sendMail({ business: b, enquiry: e, to: e.email, subject: `Re: your ${e.job.toLowerCase()} enquiry`, text: nudgeText(e, b), kind: 'nudge' });
+  const mail = await sendMail({ business: b, enquiry: e, to: e.email, subject: `Re: your enquiry, ${e.job}`, text: nudgeText(e, b), kind: 'nudge' });
   e.nudgedAt = new Date();
   e.nudgeAt = undefined;
   event(e, 'Nudge sent');
