@@ -22,7 +22,7 @@ export function Quotes() {
         <div><h1>Quotes sent</h1><p className="lede">Every quote and where it stands</p></div>
         <button className="btn btn-ghost" onClick={() => navigate('/follow-ups')}><Icon name="clock" />See follow-ups</button>
       </div>
-      <div className="stats">
+      <div className="stats stagger">
         <div className="card stat"><div className="l">Open quotes</div><div className="v">{gbp(sum(open))} <small>· {open.length}</small></div></div>
         <div className="card stat"><div className="l">Won</div><div className="v" style={{ color: 'var(--green-ink)' }}>{gbp(sum(won))} <small>· {won.length}</small></div></div>
         <div className="card stat"><div className="l">Win rate, decided quotes</div><div className="v">{decided ? Math.round((won.length / decided) * 100) : 0}%</div></div>
@@ -70,7 +70,7 @@ export function FollowUps() {
     <>
       <h1>Follow-ups</h1>
       <p className="lede">Check-ins go out on day {days.join(', ').replace(/, (\d+)$/, ' and $1')} after a quote, and stop as soon as the customer replies.</p>
-      <div className="stats">
+      <div className="stats stagger">
         <div className="card stat"><div className="l">Quotes being chased</div><div className="v">{rows.length}</div></div>
         <div className="card stat"><div className="l">Value in play</div><div className="v">{gbp(rows.reduce((a, e) => a + e.quote.price, 0))}</div></div>
         <div className="card stat"><div className="l">Next to go out</div><div className="v">{due ? <>{who(due)} <small>· {fW(due.followUps.nextAt)}</small></> : <small>Nothing scheduled</small>}</div></div>

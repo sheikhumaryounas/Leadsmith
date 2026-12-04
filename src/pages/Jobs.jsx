@@ -1,16 +1,48 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
-import { useAction, useLoad, useDebounced } from '../lib/hooks.js';
+import { useAction, useLoad, useDebounced, useStored } from '../lib/hooks.js';
 import { useApp } from '../lib/app-context.jsx';
 import { gbp, fD } from '../lib/format.js';
 import { JOB_STATE, jobSub } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { ErrorBox, ListSkeleton, DetailSkeleton } from '../components/ui.jsx';
 
+const LANES = [['dep', 'var(--amber)'], ['work', 'var(--blue)'], ['fitted', 'var(--accent)'], ['done', 'var(--green)']];
+
+function JobBoard({ jobs }) {
+  const navigate = useNavigate();
+  return (
+    <div className="board-wrap">
+      <div className="board b4">
+        {LANES.map(([state, tone]) => {
+          const xs = jobs.filter((j) => j.state === state);
+          const label = JOB_STATE[state].label;
+          return (
+            <section className="col" key={state} aria-label={`${label}, ${xs.length}`}>
+              <div className="col-head"><i style={{ background: tone }} aria-hidden="true" /><span>{label}</span><span>{xs.length}</span></div>
+              <div className="col-sum">{gbp(xs.reduce((a, j) => a + j.price, 0))}{state !== 'done' && xs.some((j) => j.due) ? ` · ${gbp(xs.reduce((a, j) => a + j.due, 0))} due` : ''}</div>
+              {xs.map((j) => (
+                <button key={j.id} className="kcard" onClick={() => navigate(`/jobs/${j.id}`)}>
+                  <span className="num">{j.number}</span>
+                  <span className="n">{j.title}</span>
+                  <span className="j">{j.customer}{j.town ? ` · ${j.town}` : ''}</span>
+                  <span className="f"><span className="j">{jobSub(j)}</span><span className="val">{gbp(j.price)}</span></span>
+                </button>
+              ))}
+              {!xs.length && <div className="col-empty">Nothing here</div>}
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function Jobs() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('all');
+  const [mode, setMode] = useStored('leadsmith-jobs-mode', 'list');
   const { data, error, loading, reload } = useLoad(() => api.get('/jobs'));
   if (!data) return loading ? <ListSkeleton stats={4} /> : <ErrorBox error={error} onRetry={reload} />;
   const jobs = data.jobs;
@@ -19,14 +51,20 @@ export function Jobs() {
   const tabs = [['all', 'All', jobs.length], ['progress', 'In progress', jobs.length - done], ['done', 'Completed', done]];
   return (
     <>
-      <h1>Jobs</h1>
-      <p className="lede">Every won job, from deposit to fitted and paid.</p>
-      <div className="stats s4">
+      <div className="ph-head">
+        <div><h1>Jobs</h1><p className="lede">Every won job, from deposit to fitted and paid.</p></div>
+        <div className="seg" role="group" aria-label="Layout">
+          <button aria-pressed={mode === 'list'} onClick={() => setMode('list')}><Icon name="list" />List</button>
+          <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}><Icon name="board" />Board</button>
+        </div>
+      </div>
+      <div className="stats s4 stagger">
         <div className="card stat"><div className="l">Jobs won</div><div className="v">{jobs.length}</div></div>
         <div className="card stat"><div className="l">Work booked</div><div className="v">{gbp(jobs.reduce((a, j) => a + j.price, 0))}</div></div>
         <div className="card stat"><div className="l">Still to collect</div><div className="v">{gbp(jobs.reduce((a, j) => a + j.due, 0))}</div></div>
         <div className="card stat dark"><div className="l">Completed</div><div className="v">{done} <small style={{ color: 'var(--side-ink-2)' }}>of {jobs.length}</small></div></div>
       </div>
+      {mode === 'board' ? <JobBoard jobs={jobs} /> : <>
       <div className="chips" role="group" aria-label="Filter jobs">
         {tabs.map(([k, l, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{l} <span>{n}</span></button>)}
       </div>
@@ -51,6 +89,7 @@ export function Jobs() {
           </tbody>
         </table>
       </div>
+      </>}
     </>
   );
 }

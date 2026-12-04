@@ -27,7 +27,7 @@ export default function Report() {
           <button aria-label="Next week" disabled={offset === 0 || loading} onClick={() => setOffset(offset - 1)}><Icon name="next" /></button>
         </div>
       </div>
-      <div className="kpis">
+      <div className="kpis stagger">
         <div className="card kpi"><div className="k">Enquiries in</div><div className="v">{w.enquiries}</div><div className="s">{w.enquiriesWeekBefore} the week before</div></div>
         <div className="card kpi"><div className="k">Details chased</div><div className="v">{w.detailsChased}</div><div className="s">{w.customersReplied} customers replied</div></div>
         <div className="card kpi"><div className="k">Quotes sent</div><div className="v">{w.quotesSent}</div><div className="s">{w.avgDaysToQuote != null ? `${w.avgDaysToQuote} days to quote on average` : 'No quotes this week'}</div></div>

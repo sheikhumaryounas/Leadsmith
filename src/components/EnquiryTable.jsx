@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Avatar, StagePill, Confidence } from './ui.jsx';
 import { gbp, fRel } from '../lib/format.js';
-import { nextShort, STATUS_LABEL } from '../lib/status.js';
+import { nextShort, STATUS_LABEL, PIPE_COLOURS } from '../lib/status.js';
 
 export const FILTERS = [
   ['all', 'All', () => true],
@@ -61,26 +61,28 @@ export function EnquiryTable({ rows, showCame = false }) {
   );
 }
 
-const BOARD = [['needs_info', 'Needs your OK'], ['waiting', 'Waiting on customer'], ['ready', 'Ready to price'], ['quoted', 'Quote sent'], ['won', 'Won']];
+const BOARD = [['needs_info', 'Needs your OK', 'you'], ['waiting', 'Waiting on customer', 'wait'], ['ready', 'Ready to price', 'you'], ['quoted', 'Quote sent', 'sent'], ['won', 'Won', 'won']];
 
 export function EnquiryBoard({ rows }) {
   const navigate = useNavigate();
   return (
     <div className="board-wrap">
       <div className="board">
-        {BOARD.map(([status, label]) => {
+        {BOARD.map(([status, label, tone]) => {
           const xs = rows.filter((e) => e.status === status);
           return (
-            <div className="col" key={status}>
-              <div className="col-head"><span>{label}</span><span>{xs.length}</span></div>
+            <section className="col" key={status} aria-label={`${label}, ${xs.length}`}>
+              <div className="col-head"><i style={{ background: PIPE_COLOURS[tone] }} aria-hidden="true" /><span>{label}</span><span>{xs.length}</span></div>
+              <div className="col-sum">{gbp(xs.reduce((a, e) => a + (e.value || 0), 0))}</div>
               {xs.map((e) => (
                 <button key={e.id} className="kcard" onClick={() => navigate(`/enquiries/${e.id}`)}>
-                  <span className="n">{e.name}</span>
+                  <span className="kh"><Avatar name={e.name} size="xs" /><span className="n">{e.name}</span></span>
                   <span className="j">{e.job}{e.town ? ` · ${e.town}` : ''}</span>
                   <span className="f"><Confidence c={e.confidence} /><span className={`val ${e.quote?.price ? '' : 'est'}`}>{e.quote?.price ? '' : '~'}{gbp(e.value)}</span></span>
                 </button>
               ))}
-            </div>
+              {!xs.length && <div className="col-empty">Nothing here</div>}
+            </section>
           );
         })}
       </div>
