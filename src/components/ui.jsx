@@ -19,7 +19,7 @@ export const StagePill = ({ stage }) => {
 export function Confidence({ c }) {
   if (!c) return <span className="cf none" title="Lost">—</span>;
   if (c.band === 'client') return <span className="cf client"><Icon name="check" />Client</span>;
-  return <span className={`cf ${c.band}`} title="How likely this is to become a paying customer"><i />{c.n}</span>;
+  return <span className={`cf ${c.band}`} title="How likely this is to become a paying customer">{c.n}</span>;
 }
 
 export function Modal({ title, icon, onClose, children, footer, narrow = true, tools }) {
