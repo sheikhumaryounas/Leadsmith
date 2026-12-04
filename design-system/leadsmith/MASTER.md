@@ -110,6 +110,14 @@ An inner radius is the outer radius minus the padding between them, and never be
 - No emoji in the interface.
 - Decorative icons get `aria-hidden="true"`. An icon-only button needs an `aria-label`.
 
+## Logo
+
+The same marks as the marketing site, from `src/components/Logo.jsx` (paths in `logoPaths.js`, copied from the site's `assets/brand/final`).
+
+- **Wordmark.** Lowercase "leadsmith" in Space Grotesk Bold, drawn as paths, with the anvil as the dot of the i. Letters take the text colour, the anvil is `--brand`. Sized by font-size (1em tall). Used on sign in, sign up and invite, and small under the business name in the sidebar.
+- **Tile.** The anvil in `--brand` on a graphite tile: the sidebar brand row, the phone top bar and the favicon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`).
+- Don't redraw the wordmark in a live font or recolour the anvil.
+
 ## Shell
 
 - **Sidebar.** Graphite (`--nav-bg`). Brand row, the accent "Add enquiry" button with an `N` keycap, grouped nav, then Weekly report, Settings and the user at the bottom. The current item gets a `--side-hi` surface, a hairline and a 3px accent bar on its left edge. `[` collapses it to icons.

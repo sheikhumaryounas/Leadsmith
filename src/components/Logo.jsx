@@ -1,14 +1,17 @@
-// Leadsmith brand marks: the anvil, the app tile and the wordmark (anvil as the dot on the i).
-const ANVIL = 'M4 6.5h12c1.5 0 3 .5 4 1V9c-1.5.6-3 1-4.5 1.5L13.5 12v2l3 1.5 1 1.5h-11l1-1.5 3-1.5v-2l-2-1.5C6.5 10 5 9.6 4 9.2z';
+// Leadsmith brand marks, the same as the marketing site: the anvil, the app tile and the wordmark
+// (lowercase "leadsmith" in Space Grotesk Bold with the anvil as the dot of the i).
+import { LOGO_ANVIL, LOGO_ANVIL_TRANSFORM, LOGO_VIEWBOX, LOGO_WORD } from './logoPaths.js';
 
-export const Anvil = ({ crop = false }) => (
-  <svg viewBox={crop ? '4 6.5 16 10.5' : '0 0 24 24'} fill="currentColor" aria-hidden="true"><path d={ANVIL} /></svg>
+export const Anvil = () => (
+  <svg viewBox="0 0 100 62" fill="currentColor" aria-hidden="true"><path d={LOGO_ANVIL} /></svg>
 );
 
 export const LogoTile = () => <i className="logo-tile"><Anvil /></i>;
 
+// Sized by font-size: the wordmark is 1em tall. Letters take the text colour, the anvil is --brand.
 export const Wordmark = ({ className = '' }) => (
-  <span className={`wordmark ${className}`} role="img" aria-label="Leadsmith">
-    <span aria-hidden="true">leadsm<span className="wm-i">ı<Anvil crop /></span>th</span>
-  </span>
+  <svg className={`wordmark ${className}`} viewBox={LOGO_VIEWBOX} role="img" aria-label="Leadsmith">
+    <path d={LOGO_WORD} fill="currentColor" />
+    <path d={LOGO_ANVIL} transform={LOGO_ANVIL_TRANSFORM} className="wm-anvil" />
+  </svg>
 );

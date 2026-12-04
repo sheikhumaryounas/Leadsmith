@@ -231,7 +231,7 @@
   .topbar{height:56px}
   .crumbs .top-logo{display:block}
   .crumbs .top-logo .logo-tile{width:30px;height:30px;border-radius:8px}
-  .crumbs .top-logo .logo-tile svg{width:21px;height:21px}
+  .crumbs .top-logo .logo-tile svg{width:20px;height:auto}
   .crumb-biz,.crumb-sep{display:none}
   .crumbs b{font-size:15px;font-weight:600}
   .cmdk{width:36px;padding:0;justify-content:center;border-color:transparent;background:none;box-shadow:none}
