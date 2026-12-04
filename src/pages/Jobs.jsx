@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
 import { useAction, useLoad, useDebounced, useStored } from '../lib/hooks.js';
 import { useApp } from '../lib/app-context.jsx';
@@ -12,7 +12,6 @@ import { HOLD_MS } from '../lib/app-context.jsx';
 const LANES = [['dep', 'var(--amber)'], ['work', 'var(--blue)'], ['fitted', 'var(--accent)'], ['done', 'var(--green)']];
 
 function JobBoard({ jobs }) {
-  const navigate = useNavigate();
   return (
     <div className="board-wrap">
       <div className="board b4">
@@ -24,12 +23,12 @@ function JobBoard({ jobs }) {
               <div className="col-head"><i style={{ background: tone }} aria-hidden="true" /><span>{label}</span><span>{xs.length}</span></div>
               <div className="col-sum">{gbp(xs.reduce((a, j) => a + j.price, 0))}{state !== 'done' && xs.some((j) => j.due) ? ` · ${gbp(xs.reduce((a, j) => a + j.due, 0))} due` : ''}</div>
               {xs.map((j) => (
-                <button key={j.id} className="kcard" onClick={() => navigate(`/jobs/${j.id}`)}>
+                <Link key={j.id} className="kcard" to={`/jobs/${j.id}`}>
                   <span className="num">{j.number}</span>
                   <span className="n">{j.title}</span>
                   <span className="j">{j.customer}{j.town ? ` · ${j.town}` : ''}</span>
                   <span className="f"><span className="j">{jobSub(j)}</span><span className="val">{gbp(j.price)}</span></span>
-                </button>
+                </Link>
               ))}
               {!xs.length && <div className="col-empty">Nothing here</div>}
             </section>
@@ -41,8 +40,9 @@ function JobBoard({ jobs }) {
 }
 
 export function Jobs() {
-  const navigate = useNavigate();
-  const [tab, setTab] = useState('all');
+  const [params, setParams] = useSearchParams();
+  const tab = ['progress', 'done'].includes(params.get('show')) ? params.get('show') : 'all';
+  const setTab = (k) => setParams(k === 'all' ? {} : { show: k }, { replace: true });
   const [mode, setMode] = useStored('leadsmith-jobs-mode', 'list');
   const { data, error, loading, reload } = useLoad(() => api.get('/jobs'));
   if (!data) return loading ? <ListSkeleton stats={4} /> : <ErrorBox error={error} onRetry={reload} />;
@@ -76,8 +76,8 @@ export function Jobs() {
             {rows.map((j) => {
               const s = JOB_STATE[j.state];
               return (
-                <tr key={j.id} data-go tabIndex={0} onClick={() => navigate(`/jobs/${j.id}`)} onKeyDown={(ev) => ev.key === 'Enter' && navigate(`/jobs/${j.id}`)}>
-                  <td className="t-main"><span className="nm">{j.title}</span><span className="sub mono">{j.number}</span></td>
+                <tr key={j.id} data-go>
+                  <td className="t-main"><Link className="nm row-link" to={`/jobs/${j.id}`}>{j.title}</Link><span className="sub mono">{j.number}</span></td>
                   <td className="t-meta">{j.customer}<span className="sub">{j.town} {j.postcode}</span></td>
                   <td className="t-meta" data-label="Won">{fD(j.wonAt)}</td>
                   <td className="t-meta"><span className={`pill ${s.cls}`}>{j.state === 'done' && <Icon name="check" />}{s.label}</span><span className="sub">{jobSub(j)}</span></td>
@@ -130,7 +130,7 @@ export function JobDetail() {
       <span>{label}</span>
       {multiline
         ? <textarea defaultValue={j[key]} rows={3} maxLength={2000} disabled={!office} onChange={(ev) => { setSaved('Saving…'); save({ [key]: ev.target.value }); }} />
-        : <input defaultValue={j[key]} maxLength={300} disabled={!office} onChange={(ev) => { setSaved('Saving…'); save({ [key]: ev.target.value }); }} />}
+        : <input type={key === 'phone' ? 'tel' : 'text'} autoComplete="off" defaultValue={j[key]} maxLength={300} disabled={!office} onChange={(ev) => { setSaved('Saving…'); save({ [key]: ev.target.value }); }} />}
     </label>
   );
   return (

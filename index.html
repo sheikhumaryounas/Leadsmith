@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#131416">
+<meta name="theme-color" content="#f6f5f2">
 <script>
   // Set the theme before first paint so the page never flashes the wrong colours.
   (function () {
@@ -16,6 +16,7 @@
       var t = JSON.parse(localStorage.getItem('leadsmith-theme') || '"system"');
       if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
+      if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f1012');
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   })();
 </script>

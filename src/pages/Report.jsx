@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useLoad } from '../lib/hooks.js';
 import { gbp, fD, plural } from '../lib/format.js';
@@ -9,8 +8,10 @@ import { ErrorBox, ReportSkeleton } from '../components/ui.jsx';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function Report() {
-  const navigate = useNavigate();
-  const [offset, setOffset] = useState(0);
+  // ?ago=3 is three weeks back, so a past week can be bookmarked and Back steps through weeks
+  const [params, setParams] = useSearchParams();
+  const offset = Math.min(52, Math.max(0, parseInt(params.get('ago'), 10) || 0));
+  const setOffset = (n) => setParams(n ? { ago: String(n) } : {});
   const { data: w, error, loading, reload } = useLoad(() => api.get(`/report?offset=${offset}`), [offset]);
   if (!w) return loading ? <ReportSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
   const to = new Date(new Date(w.to).getTime() - 86400000);
@@ -29,8 +30,8 @@ export default function Report() {
       </div>
       <div className="kpis stagger">
         <div className="card kpi"><div className="k">Enquiries in</div><div className="v">{w.enquiries}</div><div className="s">{w.enquiriesWeekBefore} the week before</div></div>
-        <div className="card kpi"><div className="k">Details chased</div><div className="v">{w.detailsChased}</div><div className="s">{w.customersReplied} customers replied</div></div>
-        <div className="card kpi"><div className="k">Quotes sent</div><div className="v">{w.quotesSent}</div><div className="s">{w.avgDaysToQuote != null ? `${w.avgDaysToQuote} days to quote on average` : 'No quotes this week'}</div></div>
+        <div className="card kpi"><div className="k">Details chased</div><div className="v">{w.detailsChased}</div><div className="s">{plural(w.customersReplied, 'customer')} replied</div></div>
+        <div className="card kpi"><div className="k">Quotes sent</div><div className="v">{w.quotesSent}</div><div className="s">{w.avgDaysToQuote != null ? `${plural(w.avgDaysToQuote, 'day')} to quote on average` : 'No quotes this week'}</div></div>
         <div className="card kpi"><div className="k">Win rate</div><div className="v">{w.winRate != null ? `${w.winRate}%` : '—'}</div><div className="s">{w.decided ? `${w.won.count} won of ${w.decided} decided` : 'Nothing decided this week'}</div></div>
         <div className="card kpi dark"><div className="k">Revenue won</div><div className="v">{gbp(w.won.value)}</div><div className="s">Deposits in: {gbp(w.won.deposits)}</div></div>
       </div>
@@ -62,7 +63,7 @@ export default function Report() {
         <section className="card pad">
           <h2>Keep it moving</h2>
           <p style={{ fontSize: 14, margin: '12px 0 16px' }}>See what is waiting on an answer right now.</p>
-          <button className="link" onClick={() => navigate('/quotes')}>See open quotes</button>
+          <Link className="link" to="/quotes">See open quotes</Link>
         </section>
       </div>
     </>

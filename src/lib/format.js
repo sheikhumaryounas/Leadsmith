@@ -32,6 +32,12 @@ export function fRel(d) {
   return fD(d);
 }
 
+// For the middle of a sentence: "came in today 09:12", "came in yesterday", "came in on Mon", "came in on 2 Oct".
+export function fRelIn(d) {
+  const s = fRel(d);
+  return /^(Today|Yesterday)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s && `on ${s}`;
+}
+
 export const plural = (n, word, many) => `${n} ${n === 1 ? word : many || word + 's'}`;
 export const enqs = (n, pre = '') => `${n} ${pre}${n === 1 ? 'enquiry' : 'enquiries'}`;
 export const first = (name) => String(name || '').trim().split(/\s+/)[0] || '';

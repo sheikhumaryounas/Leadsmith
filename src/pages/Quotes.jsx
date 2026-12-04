@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
 import { useAction, useLoad } from '../lib/hooks.js';
 import { useApp } from '../lib/app-context.jsx';
@@ -8,7 +8,6 @@ import { Icon } from '../lib/icons.jsx';
 import { Avatar, StagePill, Confidence, ErrorBox, ListSkeleton } from '../components/ui.jsx';
 
 export function Quotes() {
-  const navigate = useNavigate();
   const { data, error, loading, reload } = useLoad(() => api.get('/enquiries'));
   if (!data) return loading ? <ListSkeleton stats={3} /> : <ErrorBox error={error} onRetry={reload} />;
   const rows = data.enquiries.filter((e) => e.quote?.price && ['quoted', 'won', 'lost'].includes(e.status)).sort((a, b) => new Date(b.quote.sentAt) - new Date(a.quote.sentAt));
@@ -20,7 +19,7 @@ export function Quotes() {
     <>
       <div className="ph-head">
         <div><h1>Quotes sent</h1><p className="lede">Every quote and where it stands</p></div>
-        <button className="btn btn-ghost" onClick={() => navigate('/follow-ups')}><Icon name="clock" />See follow-ups</button>
+        <Link className="btn btn-ghost" to="/follow-ups"><Icon name="clock" />See follow-ups</Link>
       </div>
       <div className="stats stagger">
         <div className="card stat"><div className="l">Open quotes</div><div className="v">{gbp(sum(open))}</div><div className="s">{plural(open.length, 'quote')} waiting on an answer</div></div>
@@ -32,8 +31,8 @@ export function Quotes() {
           <thead><tr><th>Customer</th><th>Quote</th><th className="r">Value</th><th>Status</th><th>Follow-ups</th><th>Confidence</th><th /></tr></thead>
           <tbody>
             {rows.map((e) => (
-              <tr key={e.id} data-go tabIndex={0} onClick={() => navigate(`/enquiries/${e.id}`)} onKeyDown={(ev) => ev.key === 'Enter' && navigate(`/enquiries/${e.id}`)}>
-                <td className="t-main"><div className="who-cell"><Avatar name={e.name} size="sm" /><div><span className="nm">{e.name}</span><span className="sub">{e.job}</span></div></div></td>
+              <tr key={e.id} data-go>
+                <td className="t-main"><div className="who-cell"><Avatar name={e.name} size="sm" /><div><Link className="nm row-link" to={`/enquiries/${e.id}`}>{e.name}</Link><span className="sub">{e.job}</span></div></div></td>
                 <td className="t-meta"><span className="mono">{e.quote.ref}</span><span className="sub">sent {fD(e.quote.sentAt)}</span></td>
                 <td className="r t-end"><span className="val">{gbp(e.quote.price)}</span></td>
                 <td className="t-meta"><StagePill stage={e.stage} /></td>
@@ -51,7 +50,6 @@ export function Quotes() {
 }
 
 export function FollowUps() {
-  const navigate = useNavigate();
   const { business, toast, hold, refreshCounts } = useApp();
   const { busy, run } = useAction(toast);
   const { data, error, loading, reload, setData } = useLoad(() => api.get('/enquiries'));
@@ -80,20 +78,20 @@ export function FollowUps() {
           const stopped = e.customerReply?.text || e.followUps.paused;
           return (
             <div className="furow" key={e.id}>
-              <button className="whob" onClick={() => navigate(`/enquiries/${e.id}`)}><b>{e.name}</b><span>{e.job} · {gbp(e.quote.price)} · quoted {fD(e.quote.sentAt)}</span></button>
+              <Link className="whob" to={`/enquiries/${e.id}`}><b>{e.name}</b><span>{e.job} · {gbp(e.quote.price)} · quoted {fD(e.quote.sentAt)}</span></Link>
               <div className="dots" aria-label="Follow-up progress">
                 {days.map((d, i) => <span key={d} className={`d ${i < e.followUps.sent ? 'done' : i === e.followUps.sent && !stopped ? 'next' : ''}`}><i />Day {d}</span>)}
               </div>
               <Confidence c={e.confidence} />
               <div className="btnrow">
-                {e.customerReply?.text && !e.customerReply.answered && <button className="btn btn-accent btn-sm" onClick={() => navigate(`/enquiries/${e.id}`)}>Read reply</button>}
+                {e.customerReply?.text && !e.customerReply.answered && <Link className="btn btn-accent btn-sm" to={`/enquiries/${e.id}`}>Read reply</Link>}
                 {e.followUps.sent < days.length && !e.customerReply?.text && (
                   <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} aria-busy={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} onClick={() => { const was = e.followUps.paused; act(e, `followups/${was ? 'resume' : 'pause'}`, () => ({ message: was ? `Check-ins resumed for ${who(e)}.` : `Check-ins paused for ${who(e)}.`, action: { label: 'Undo', onClick: () => act({ ...e, followUps: { ...e.followUps, paused: !was } }, `followups/${was ? 'pause' : 'resume'}`, 'Undone.') } })); }}>
                     <Icon name={e.followUps.paused ? 'play' : 'pause'} />{e.followUps.paused ? 'Resume' : 'Pause'}
                   </button>
                 )}
                 {e.followUps.sent < days.length && !stopped && <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/send`} aria-busy={busy === `${e.id}followups/send`} onClick={() => act(e, 'followups/send', `Check-in sent to ${who(e)}.`)}><Icon name="send" />Send now</button>}
-                <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/enquiries/${e.id}`)}>Open</button>
+                <Link className="btn btn-ghost btn-sm" to={`/enquiries/${e.id}`}>Open</Link>
               </div>
               <div className="msg">
                 {e.customerReply?.text

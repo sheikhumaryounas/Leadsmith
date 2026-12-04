@@ -85,14 +85,17 @@ function Team({ toast, isOwner }) {
   const [role, setRole] = useState('jobsheets');
   const [link, setLink] = useState('');
   const [leaving, setLeaving] = useState(null);
+  const [sending, setSending] = useState(false);
   const invite = async () => {
+    if (sending) return;
+    setSending(true);
     try {
       const out = await api.post('/team/invites', { email, role });
       setEmail('');
       setLink(out.link || '');
       toast(`Invite sent to ${out.invite.email}.`);
       reload();
-    } catch (err) { toast(err.message, 'error'); }
+    } catch (err) { toast(err.message, 'error'); } finally { setSending(false); }
   };
   const remove = async (path, msg) => {
     try { await api.del(path); toast(msg); reload(); } catch (err) { toast(err.message, 'error'); }
@@ -102,7 +105,7 @@ function Team({ toast, isOwner }) {
     <>
       {data?.members.map((m) => (
         <div className="set-row" key={m.id}>
-          <span className="av-sm">{initials(m.name)}</span>
+          <span className="av-sm" aria-hidden="true">{initials(m.name)}</span>
           <div className="tx"><b>{m.name}</b><span>{m.email} · {ROLE[m.role]}</span></div>
           {isOwner && m.role !== 'owner' && <button className="btn btn-ghost btn-sm" onClick={() => setLeaving(m)}>Remove</button>}
         </div>
@@ -115,18 +118,18 @@ function Team({ toast, isOwner }) {
         </div>
       ))}
       {isOwner && (
-        <div className="invite">
-          <label className="fl"><span>Invite someone</span><input type="email" value={email} placeholder="name@example.com" onChange={(e) => setEmail(e.target.value)} /></label>
+        <form className="invite" onSubmit={(e) => { e.preventDefault(); if (email.includes('@')) invite(); }}>
+          <label className="fl"><span>Invite someone</span><input type="email" value={email} placeholder="name@example.com" autoComplete="off" spellCheck={false} onChange={(e) => setEmail(e.target.value)} /></label>
           <label className="fl"><span>They can</span><select value={role} onChange={(e) => setRole(e.target.value)}><option value="jobsheets">See job sheets only</option><option value="full">See everything</option></select></label>
-          <button className="btn btn-ghost btn-lg" disabled={!email.includes('@')} onClick={invite}>Send invite</button>
-        </div>
+          <button className="btn btn-ghost btn-lg" type="submit" disabled={!email.includes('@') || sending} aria-busy={sending}>{sending ? 'Sending…' : 'Send invite'}</button>
+        </form>
       )}
       {leaving && (
         <ConfirmModal title={`Remove ${leaving.name}?`} cta="Remove" onClose={() => setLeaving(null)} onConfirm={() => remove(`/team/members/${leaving.id}`, `${leaving.name} removed.`)}>
           {leaving.name} loses access to Leadsmith straight away. You can invite them again later.
         </ConfirmModal>
       )}
-      {link && <p className="hint">No mail server is set up, so share this link yourself: <span className="mono">{link}</span></p>}
+      {link && <p className="hint">No mail server is set up, so share this link yourself: <span className="mono" style={{ overflowWrap: 'anywhere' }}>{link}</span></p>}
     </>
   );
 }
@@ -225,13 +228,13 @@ export default function Settings() {
         <div className="set-body">
           <Card id="business" title="Business" desc="Shown on your quotes, invoices and emails.">
             <div className="fgrid">
-              <label className="fl"><span>Business name</span><input value={f.name} maxLength={120} onChange={top('name')} /></label>
-              <label className="fl"><span>Your name</span><input value={f.ownerName} maxLength={120} onChange={top('ownerName')} /></label>
-              <label className="fl"><span>Email</span><input type="email" value={f.email} maxLength={200} onChange={top('email')} /></label>
-              <label className="fl"><span>Phone</span><input type="tel" value={f.phone} maxLength={40} placeholder="Your phone number" onChange={top('phone')} /></label>
-              <label className="fl full"><span>Workshop address</span><input value={f.address} maxLength={300} onChange={top('address')} /></label>
+              <label className="fl"><span>Business name</span><input value={f.name} maxLength={120} autoComplete="organization" onChange={top('name')} /></label>
+              <label className="fl"><span>Your name</span><input value={f.ownerName} maxLength={120} autoComplete="name" onChange={top('ownerName')} /></label>
+              <label className="fl"><span>Email</span><input type="email" value={f.email} maxLength={200} autoComplete="email" spellCheck={false} onChange={top('email')} /></label>
+              <label className="fl"><span>Phone</span><input type="tel" value={f.phone} maxLength={40} autoComplete="tel" placeholder="0113 496 0000" onChange={top('phone')} /></label>
+              <label className="fl full"><span>Workshop address</span><input value={f.address} maxLength={300} autoComplete="street-address" onChange={top('address')} /></label>
               <label className="fl"><span>VAT number</span><input value={f.vatNumber} maxLength={40} placeholder="GB 123 4567 89" onChange={top('vatNumber')} /></label>
-              <label className="fl"><span>Company number</span><input value={f.companyNumber} maxLength={40} placeholder="Optional" onChange={top('companyNumber')} /></label>
+              <label className="fl"><span>Company number</span><input value={f.companyNumber} maxLength={40} placeholder="12345678" onChange={top('companyNumber')} /></label>
             </div>
             <div className="areas">
               <b>Areas you cover</b>

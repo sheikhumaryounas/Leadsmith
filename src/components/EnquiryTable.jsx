@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Avatar, StagePill, Confidence } from './ui.jsx';
 import { gbp, fRel } from '../lib/format.js';
 import { nextShort, STATUS_LABEL, PIPE_COLOURS } from '../lib/status.js';
@@ -29,8 +29,6 @@ export function FilterChips({ list, value, onChange }) {
 }
 
 export function EnquiryTable({ rows, showCame = false }) {
-  const navigate = useNavigate();
-  const open = (e) => navigate(`/enquiries/${e.id}`);
   return (
     <div className="tbl-wrap">
       <table className="rtable has-av">
@@ -39,11 +37,11 @@ export function EnquiryTable({ rows, showCame = false }) {
         </thead>
         <tbody>
           {rows.map((e) => (
-            <tr key={e.id} data-go tabIndex={0} onClick={() => open(e)} onKeyDown={(ev) => ev.key === 'Enter' && open(e)}>
+            <tr key={e.id} data-go>
               <td className="t-main">
                 <div className="who-cell">
                   <Avatar name={e.name} size="sm" />
-                  <div><span className="nm">{e.name}</span><span className="sub">{e.job}{e.town ? ` · ${e.town}` : ''}</span></div>
+                  <div><Link className="nm row-link" to={`/enquiries/${e.id}`}>{e.name}</Link><span className="sub">{e.job}{e.town ? ` · ${e.town}` : ''}</span></div>
                 </div>
               </td>
               <td className="t-meta"><StagePill stage={e.stage} /></td>
@@ -64,7 +62,6 @@ export function EnquiryTable({ rows, showCame = false }) {
 const BOARD = [['needs_info', 'Needs your OK', 'you'], ['waiting', 'Waiting on customer', 'wait'], ['ready', 'Ready to price', 'you'], ['quoted', 'Quote sent', 'sent'], ['won', 'Won', 'won']];
 
 export function EnquiryBoard({ rows }) {
-  const navigate = useNavigate();
   return (
     <div className="board-wrap">
       <div className="board">
@@ -75,11 +72,11 @@ export function EnquiryBoard({ rows }) {
               <div className="col-head"><i style={{ background: PIPE_COLOURS[tone] }} aria-hidden="true" /><span>{label}</span><span>{xs.length}</span></div>
               <div className="col-sum">{gbp(xs.reduce((a, e) => a + (e.value || 0), 0))}</div>
               {xs.map((e) => (
-                <button key={e.id} className="kcard" onClick={() => navigate(`/enquiries/${e.id}`)}>
+                <Link key={e.id} className="kcard" to={`/enquiries/${e.id}`}>
                   <span className="kh"><Avatar name={e.name} size="xs" /><span className="n">{e.name}</span></span>
                   <span className="j">{e.job}{e.town ? ` · ${e.town}` : ''}</span>
                   <span className="f"><Confidence c={e.confidence} /><span className={`val ${e.quote?.price ? '' : 'est'}`}>{e.quote?.price ? '' : '~'}{gbp(e.value)}</span></span>
-                </button>
+                </Link>
               ))}
               {!xs.length && <div className="col-empty">Nothing here</div>}
             </section>

@@ -161,6 +161,14 @@ Rules follow Emil Kowalski's animation skills (open-design `animate`, `emil-desi
 - **Reduced motion is gentler, not none.** At the end of `app.css` the same keyframe names are redefined as plain fades, and press, lift and nudge transforms are dropped. Colour transitions stay. Only spinners, shimmer and the toast countdown stop completely.
 - **Order matters.** `app.css` loads after `styles.css`, so keyframe overrides for reduced motion must live at the end of `app.css`.
 
+## Behaviour
+
+- **Going somewhere is a link, doing something is a button.** Table rows carry a `.row-link` on the name, stretched over the row, so click, middle-click and "open in new tab" work. Board cards, dashboard tiles, todo and cash rows, "Open Today" and the bell are `<Link>`s.
+- **Filters live in the URL.** Enquiries `?filter=`, Today `?filter=`, Jobs `?show=`, Weekly report `?ago=` (weeks back).
+- **Nothing irreversible happens in one click.** Emails, Mark as won and the job payment and fitting steps wait 5 seconds with an Undo (`hold`). A new form address and removing a teammate ask first (`ConfirmModal`, focus on the safe choice). Modals holding typed text ask before discarding it (`keepTyped`).
+- **Autosave never drops a change.** `useDebounced` sends a waiting save when the page closes or the person moves on.
+- **Shortcut keys open pages instantly**, a click fades the page in. Dashboard figures show their value at once and only roll when they change.
+
 ## Accessibility
 
 - Every interactive element shows a visible `:focus-visible` ring: 2px `--accent`, offset 2. Fields use the accent border and ring instead.

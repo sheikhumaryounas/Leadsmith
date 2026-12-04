@@ -115,7 +115,7 @@ export function useTheme() {
     const root = document.documentElement;
     root.classList.add('theming');
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0c0d' : '#131416');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0f1012' : '#f6f5f2');
     const t = setTimeout(() => root.classList.remove('theming'), 320);
     return () => clearTimeout(t);
   }, [theme]);

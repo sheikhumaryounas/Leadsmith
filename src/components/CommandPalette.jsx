@@ -66,6 +66,9 @@ export function CommandPalette({ onClose, pages, actions, searchEnquiries }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={searchEnquiries ? 'Search enquiries, pages and actions…' : 'Search pages and actions…'}
+            aria-label="Search and commands"
+            autoComplete="off"
+            spellCheck={false}
             role="combobox"
             aria-expanded="true"
             aria-controls={`${id}-list`}

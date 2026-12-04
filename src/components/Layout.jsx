@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../lib/icons.jsx';
 import { useApp } from '../lib/app-context.jsx';
 import { useStored, useTheme } from '../lib/hooks.js';
@@ -145,9 +145,9 @@ export function Layout() {
                 <Icon name="search" /><span>{office ? 'Search or jump to…' : 'Jump to…'}</span><kbd>{MOD} K</kbd>
               </button>
               {office && (
-                <button className="icon-btn" onClick={() => navigate('/today')} aria-label={need ? `Today, ${need} need you` : 'Today'} title="Needs you">
+                <Link className="icon-btn" to="/today" aria-label={need ? `Today, ${need} need you` : 'Today'} title="Needs you">
                   <Icon name="bell" />{need ? <span className="badge" aria-hidden="true">{need}</span> : null}
-                </button>
+                </Link>
               )}
               <button className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={`${theme === 'dark' ? 'Light' : 'Dark'} mode (T)`}>
                 <ThemeIcon />

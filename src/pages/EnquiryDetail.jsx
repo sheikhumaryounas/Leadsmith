@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
 import { useAction, useDebounced, useLoad } from '../lib/hooks.js';
 import { useApp } from '../lib/app-context.jsx';
-import { gbp, fD, fW, fRel, plural, toPence, first } from '../lib/format.js';
+import { gbp, fD, fW, fRel, plural, toPence, first, fRelIn } from '../lib/format.js';
 import { who, nextShort } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { Confidence, ErrorBox, Modal, Seg, DetailSkeleton, keepTyped } from '../components/ui.jsx';
@@ -342,9 +342,9 @@ export default function EnquiryDetail() {
           <h1>{e.name}</h1>
           <div className="dsub">{e.job}{e.town ? ` · ${e.town}` : ''} {e.postcode}</div>
           <div className="contact">
-            {e.email && <span><Icon name="mail" />{e.email}</span>}
-            {e.phone && <span><Icon name="phone" />{e.phone}</span>}
-            <span>Came in {fRel(e.createdAt).toLowerCase()} via {e.channel.toLowerCase()}</span>
+            {e.email && <a href={`mailto:${e.email}`}><Icon name="mail" />{e.email}</a>}
+            {e.phone && <a href={`tel:${e.phone.replace(/[^\d+]/g, '')}`}><Icon name="phone" />{e.phone}</a>}
+            <span>Came in {fRelIn(e.createdAt)} via {e.channel.toLowerCase()}</span>
           </div>
         </div>
         {live && <button className="btn btn-ghost" onClick={() => setModal('lost')}>Mark as lost</button>}
@@ -395,7 +395,7 @@ export default function EnquiryDetail() {
             {e.pending.length > 0 && live ? (
               <>
                 <ul className="pend">{e.pending.map((d) => <li key={d.key}><Icon name="alert" /><div><div className="k">{d.key}</div><div className="q">{d.ask}</div></div></li>)}</ul>
-                <p className="pnote">{e.status === 'needs_info' ? 'Not asked yet. Approve the reply below to send these questions.' : `Asked ${fRel(e.questionsSentAt).toLowerCase()}. Waiting for ${who(e)}.`}</p>
+                <p className="pnote">{e.status === 'needs_info' ? 'Not asked yet. Approve the reply below to send these questions.' : `Asked ${fRelIn(e.questionsSentAt)}. Waiting for ${who(e)}.`}</p>
               </>
             ) : e.status === 'quoted' ? (
               <ul className="pend calm"><li><Icon name="clock" /><div><div className="k">{who(e)}’s decision</div><div className="q">On the {gbp(e.quote.price)} quote · {nextShort(e)}</div></div></li></ul>

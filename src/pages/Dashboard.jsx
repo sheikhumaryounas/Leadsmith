@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useLoad } from '../lib/hooks.js';
 import { gbp, kf, fD, fLong, enqs, plural, first } from '../lib/format.js';
@@ -13,7 +13,7 @@ function niceStep(raw) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function PipelineStrip({ d, onPick }) {
+function PipelineStrip({ d, href }) {
   const { you, wait, sent, total } = d.pipeline;
   const parts = [['you', 'Needs you', you], ['wait', 'Waiting on customer', wait], ['sent', 'Quote sent', sent]].filter(([, , v]) => v.value > 0);
   const cols = [
@@ -31,11 +31,11 @@ function PipelineStrip({ d, onPick }) {
       </div>
       <div className="pipe-cols">
         {cols.map(([k, label, value, meta]) => (
-          <button key={k} className={k === 'won' ? 'won' : ''} onClick={() => onPick(k)}>
+          <Link key={k} className={k === 'won' ? 'won' : ''} to={href(k)}>
             <span className="pl"><i style={{ background: PIPE_COLOURS[k] }} />{label}</span>
             <span className="pv"><CountUp value={value} /></span>
             <span className="pm">{meta}</span>
-          </button>
+          </Link>
         ))}
       </div>
     </div>
@@ -58,10 +58,10 @@ function WeeklyChart({ weekly }) {
   return (
     <>
       <div className="chart-sum">
-        <div><span className="cs-v">{gbp(total)}</span><span className="cs-l">won in 8 weeks</span></div>
+        <div><span className="cs-v">{gbp(total)}</span><span className="cs-l">won in {weekly.length} weeks</span></div>
         {best.value > 0 && best.value < total && <div><span className="cs-v">{gbp(best.value)}</span><span className="cs-l">best week, {fD(best.weekOf)}</span></div>}
       </div>
-      <div className="plot" role="img" aria-label={`Column chart of work won each week for the last 8 weeks.${best.value ? ` Best week ${fD(best.weekOf)}, ${gbp(best.value)}.` : ''}`} onMouseLeave={() => setHover(null)}>
+      <div className="plot" role="group" aria-label={`Column chart of work won each week for the last 8 weeks.${best.value ? ` Best week ${fD(best.weekOf)}, ${gbp(best.value)}.` : ''}`} onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => <div key={t} className={`gl ${t ? '' : 'base'}`} style={{ bottom: `${(t / top) * 100}%` }}><span>{kf(t)}</span></div>)}
         <div className="cols">
           {weekly.map((w, i) => {
@@ -103,21 +103,20 @@ function WeeklyChart({ weekly }) {
   );
 }
 
-function Tile({ label, value, sub, onClick, children }) {
+function Tile({ label, value, sub, to, children }) {
   return (
-    <button className="card tile" onClick={onClick}>
+    <Link className="card tile" to={to}>
       <span className="tile-top"><span className="l">{label}</span><Icon name="up" className="tile-go" /></span>
       <span className="v"><CountUp value={value} /></span>
       {children}
       <span className="s">{sub}</span>
-    </button>
+    </Link>
   );
 }
 
 const why = (j) => (j.deposit && !j.depositPaidAt ? 'Deposit, not paid yet' : j.fittedAt ? `Balance, fitted ${fD(j.fittedAt)}` : 'Balance, after fitting');
 
 export default function Dashboard() {
-  const navigate = useNavigate();
   const { data: d, error, loading, reload } = useLoad(() => api.get('/dashboard'));
   if (!d) return loading ? <DashboardSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
   const need = d.needsYou;
@@ -135,13 +134,13 @@ export default function Dashboard() {
             <div className="label">Work in the pipeline</div>
             <div className="num"><CountUp value={d.pipeline.total} /></div>
             <p>From {enqs(d.pipeline.openCount)} that {d.pipeline.openCount === 1 ? 'is' : 'are'} still open</p>
-            <PipelineStrip d={d} onPick={(k) => navigate(k === 'won' ? '/jobs' : `/enquiries?filter=${k}`)} />
+            <PipelineStrip d={d} href={(k) => (k === 'won' ? '/jobs' : `/enquiries?filter=${k}`)} />
           </div>
         </section>
 
         <section className={`card focus b-focus ${need.length ? '' : 'calm'}`} aria-labelledby="focus-h">
           {need.length ? <span className="focus-n" aria-hidden="true">{need.length}</span> : <span className="focus-ok" aria-hidden="true"><Icon name="check" /></span>}
-          <h2 id="focus-h">{need.length ? `${need.length === 1 ? 'Thing needs' : 'Things need'} you today` : 'All caught up'}</h2>
+          <h2 id="focus-h">{need.length ? <><span className="sr-only">{need.length} </span>{need.length === 1 ? 'Thing needs' : 'Things need'} you today</> : 'All caught up'}</h2>
           <p className="muted">{need.length ? <>Start with <b>{todoTitle(need[0]).replace(/^(\w)/, (m) => m.toLowerCase())}</b>.</> : 'Leadsmith is chasing the rest. New enquiries show up here.'}</p>
           {need.length > 0 && (
             <div className="focus-who">
@@ -151,16 +150,16 @@ export default function Dashboard() {
           )}
           {need.length > 0 && (
             <div className="focus-acts">
-              <button className="btn btn-accent" onClick={() => navigate(`/enquiries/${need[0].id}`)}>Start now<Icon name="arrow" /></button>
+              <Link className="btn btn-accent" to={`/enquiries/${need[0].id}`}>Start now<Icon name="arrow" /></Link>
             </div>
           )}
         </section>
 
-        <Tile label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} onClick={() => navigate('/quotes')} />
-        <Tile label="Work booked" value={d.won.value} sub={`${plural(d.won.count, 'job')} won`} onClick={() => navigate('/jobs')}>
+        <Tile label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} to="/quotes" />
+        <Tile label="Work booked" value={d.won.value} sub={`${plural(d.won.count, 'job')} won`} to="/jobs">
           {thisWeek?.value > 0 && <span className="delta up"><Icon name="up" />{gbp(thisWeek.value)} this week</span>}
         </Tile>
-        <Tile label="Still to collect" value={d.toCollect.value} sub={`From ${plural(d.toCollect.jobs.length, 'job')}`} onClick={() => navigate('/jobs')}>
+        <Tile label="Still to collect" value={d.toCollect.value} sub={`From ${plural(d.toCollect.jobs.length, 'job')}`} to="/jobs">
           {d.won.value > 0 && (
             <span className="meter" role="img" aria-label={`${paidPct}% of booked work is paid`}>
               <span className="meter-track"><i style={{ width: `${paidPct}%` }} /></span>
@@ -170,11 +169,11 @@ export default function Dashboard() {
         </Tile>
 
         <section className="card pad b-need">
-          <div className="ch"><h2>Needs you today</h2><button className="link" onClick={() => navigate('/today')}>Open Today</button></div>
+          <div className="ch"><h2>Needs you today</h2><Link className="link" to="/today">Open Today</Link></div>
           {need.length ? (
             <ul className="todo">
               {need.map((e) => (
-                <li key={e.id}><button onClick={() => navigate(`/enquiries/${e.id}`)}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job}</small></span><Icon name="next" className="row-go" /></button></li>
+                <li key={e.id}><Link to={`/enquiries/${e.id}`}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job}</small></span><Icon name="next" className="row-go" /></Link></li>
               ))}
             </ul>
           ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />No replies or quotes waiting on you</div>}
@@ -185,7 +184,7 @@ export default function Dashboard() {
             <>
               <ul className="cash">
                 {d.toCollect.jobs.map((j) => (
-                  <li key={j.id}><button onClick={() => navigate(`/jobs/${j.id}`)}><Avatar name={j.customer} size="sm" /><span><b>{j.customer}</b><small>{why(j)}</small></span><span className="amt">{gbp(j.due)}</span></button></li>
+                  <li key={j.id}><Link to={`/jobs/${j.id}`}><Avatar name={j.customer} size="sm" /><span><b>{j.customer}</b><small>{why(j)}</small></span><span className="amt">{gbp(j.due)}</span></Link></li>
                 ))}
               </ul>
               <div className="cash-tot"><span>Total</span><span><CountUp value={d.toCollect.value} /></span></div>
@@ -193,7 +192,7 @@ export default function Dashboard() {
           ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />Everything is paid</div>}
         </section>
         <section className="card pad b-chart">
-          <div className="ch"><h2>Work won each week</h2><button className="link" onClick={() => navigate('/report')}>Weekly report</button></div>
+          <div className="ch"><h2>Work won each week</h2><Link className="link" to="/report">Weekly report</Link></div>
           <WeeklyChart weekly={d.weekly} />
         </section>
       </div>
