@@ -33,7 +33,7 @@
 .answers small{display:block;color:var(--ink-3);font-size:12px;margin-bottom:8px}
 
 /* Sign in / sign up */
-.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
+.auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
 .auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px}
 .auth-brand{margin-bottom:24px;font-size:30px}
 .auth h1{font-size:24px;margin:0}
@@ -84,6 +84,7 @@
 .toast-act{flex:none;margin-left:8px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:13px;padding:6px 12px;min-height:32px}
 .toast-act:hover{background:rgba(255,255,255,.24)}
 .toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#f08a52;transform-origin:left;animation:countdown linear forwards}
+.toast.paused .toast-bar{animation-play-state:paused}
 @keyframes countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.sk,.toast-check circle,.toast-check path,.toast-bar,.toast-ring{animation:none!important;stroke-dashoffset:0}}
 
@@ -253,13 +254,14 @@
   .tb-add::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:10px;background:var(--accent);transition:background-color 150ms var(--ease)}
   .tb-add:hover{background:none;color:var(--on-accent)}
   .tb-add:hover::before{background:var(--accent-hover)}
+  html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .savebar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (pointer:coarse){.icon-btn,.cmdk{width:44px;height:44px}}
 
 /* ---------- v2: sign in / sign up, split screen ---------- */
-.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);place-items:stretch;padding:0;background:var(--bg)}
+.auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);place-items:stretch;padding:0;background:var(--bg)}
 .auth-side{position:relative;background:var(--nav-bg);color:var(--side-ink);overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:48px clamp(32px,5vw,72px)}
 .auth-side::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 70%);mask-image:linear-gradient(160deg,#000 10%,transparent 70%)}
 .auth-side-in{max-width:480px;display:flex;flex-direction:column;gap:28px}

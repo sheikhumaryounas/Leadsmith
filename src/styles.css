@@ -70,13 +70,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 ::selection{background:var(--accent-tint-2);color:var(--ink)}
 b,strong{font-weight:600}
 button{font:inherit;color:inherit;cursor:pointer}
+html{scroll-padding-top:72px}
+/* no double-tap zoom wait on controls */
+button,a,label,summary,[role=button],.chip{touch-action:manipulation}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .mono{font-family:var(--mono)}
 
 /* shell: graphite sidebar that collapses to icons, glass top bar, dotted steel workspace */
 .app{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100%}
-.side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;transition:width 220ms var(--ease),padding 220ms var(--ease);z-index:30}
+.side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;transition:width 220ms var(--ease),padding 220ms var(--ease);z-index:30}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo-tile{width:34px;height:34px;border-radius:9px;background:var(--brand-ink);color:var(--brand);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}

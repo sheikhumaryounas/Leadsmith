@@ -37,8 +37,32 @@ export function AppProvider({ children }) {
   const [session, setSession] = useState({ user: DEFAULT_USER, business: DEFAULT_BUSINESS, ready: false });
   const [counts, setCounts] = useState(null);
   const [toastState, setToast] = useState(null);
-  const timer = useRef();
+  const [paused, setPaused] = useState(false);
   const holdRef = useRef(null);
+
+  // One timer for whatever the toast is waiting on. It stops while the pointer or focus is on the toast,
+  // so nobody loses an Undo because they were reaching for it.
+  const live = useRef(null);
+  const disarm = useCallback(() => { clearTimeout(live.current?.id); live.current = null; setPaused(false); }, []);
+  const arm = useCallback((fn, ms) => {
+    clearTimeout(live.current?.id);
+    const l = { fn, left: ms, start: Date.now(), on: new Set() };
+    l.id = setTimeout(() => { if (live.current === l) live.current = null; fn(); }, ms);
+    live.current = l;
+  }, []);
+  const hush = useCallback((why) => {
+    const l = live.current;
+    if (!l) return;
+    if (!l.on.size) { clearTimeout(l.id); l.left -= Date.now() - l.start; setPaused(true); }
+    l.on.add(why);
+  }, []);
+  const wake = useCallback((why) => {
+    const l = live.current;
+    if (!l || !l.on.delete(why) || l.on.size) return;
+    l.start = Date.now();
+    l.id = setTimeout(() => { if (live.current === l) live.current = null; l.fn(); }, Math.max(l.left, 1500));
+    setPaused(false);
+  }, []);
 
   useEffect(() => {
     api.get('/auth/me')
@@ -50,10 +74,10 @@ export function AppProvider({ children }) {
   const toast = useCallback((message, opts = {}) => {
     const o = typeof opts === 'string' ? { kind: opts } : opts;
     const kind = o.kind || 'ok';
-    clearTimeout(timer.current);
+    disarm();
     setToast({ message, kind, action: o.action, ms: o.ms, id: Date.now() + Math.random() });
-    if (kind !== 'pending') timer.current = setTimeout(() => setToast(null), o.action ? 7000 : kind === 'error' ? 5000 : 3400);
-  }, []);
+    if (kind !== 'pending') arm(() => setToast(null), o.action ? 7000 : kind === 'error' ? 5000 : 3400);
+  }, [arm, disarm]);
 
   // Shows "message · Undo" for a few seconds. Resolves true if it should go ahead, false if undone.
   const hold = useCallback((message, ms = HOLD_MS) => new Promise((resolve) => {
@@ -62,15 +86,16 @@ export function AppProvider({ children }) {
     const finish = (go) => {
       if (done) return;
       done = true;
-      clearTimeout(t);
+      if (live.current?.fn === send) disarm();
       holdRef.current = null;
       if (!go) toast('Cancelled. Nothing was sent.');
       resolve(go);
     };
-    const t = setTimeout(() => finish(true), ms);
+    const send = () => finish(true);
     holdRef.current = { finish };
     toast(message, { kind: 'pending', ms, action: { label: 'Undo', onClick: () => finish(false) } });
-  }), [toast]);
+    arm(send, ms);
+  }), [toast, arm, disarm]);
 
   const refreshCounts = useCallback(async () => {
     if (!session.user || session.user.role === 'jobsheets') return;
@@ -96,13 +121,21 @@ export function AppProvider({ children }) {
   return (
     <AppCtx.Provider value={value}>
       {children}
-      <div className={`toast ${t ? 'show' : ''} ${t?.kind || ''}`} role="status" aria-live="polite">
+      <div
+        className={`toast ${t ? 'show' : ''} ${t?.kind || ''} ${paused ? 'paused' : ''}`}
+        role="status"
+        aria-live="polite"
+        onMouseEnter={() => hush('pointer')}
+        onMouseLeave={() => wake('pointer')}
+        onFocus={() => hush('focus')}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) wake('focus'); }}
+      >
         {t && (
           <>
             <span className="toast-ic" key={t.id}>
               {t.kind === 'ok' ? <Check /> : t.kind === 'error' ? <Icon name="alert" /> : <span className="toast-ring" />}
             </span>
-            <span className="toast-msg">{t.message}</span>
+            <span className="toast-msg" role={t.kind === 'error' ? 'alert' : undefined}>{t.message}</span>
             {t.action && (
               <button className="toast-act" onClick={() => { const fn = t.action.onClick; setToast(null); fn(); }}>{t.action.label}</button>
             )}

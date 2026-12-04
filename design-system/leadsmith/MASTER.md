@@ -169,6 +169,8 @@ Rules follow Emil Kowalski's animation skills (open-design `animate`, `emil-desi
 - Buttons that start a request show a busy state (`aria-busy`, a disabled look and a "Saving…" label) until it finishes.
 - Colour never carries meaning alone. Pills have words, confidence chips have a number, board columns have names, and charts have a table.
 - Respect `prefers-reduced-motion` (see Motion).
+- Focus is never hidden behind sticky bars: `html` has `scroll-padding-top:72px`, and on phones `scroll-padding-bottom` clears the tab bar.
+- Toasts pause while the pointer or focus is on them (Undo must stay reachable). Error toasts are announced with `role="alert"`.
 - Dialogs trap Tab: `trapTab` in `ui.jsx` for modals; the palette keeps focus in its search box and arrows move through results.
 
 ## Responsive
