@@ -66,10 +66,12 @@ export function ErrorBox({ error, onRetry }) {
   );
 }
 
-// Photo for an empty list, made with ComfyUI (design-system/leadsmith/comfyui). The words next to it carry
-// the meaning, so the image is decorative and has empty alt text.
-export const EmptyImg = ({ name }) => (
-  <img className="empty-img" src={`/img/empty-${name}.webp`} width="112" height="112" alt="" loading="lazy" decoding="async" />
+export const EmptyArt = () => (
+  <svg className="empty-art" viewBox="0 0 72 72" aria-hidden="true">
+    <circle cx="36" cy="36" r="34" style={{ fill: 'var(--green-tint)' }} />
+    <circle cx="36" cy="36" r="24" style={{ fill: 'var(--surface)' }} />
+    <path d="m26 37 7 7 14-15" fill="none" style={{ stroke: 'var(--green)' }} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
 );
 
 export function Switch({ on, onChange, label, disabled }) {

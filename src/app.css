@@ -247,9 +247,7 @@
 /* ---------- v2: sign in / sign up, split screen ---------- */
 .auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);place-items:stretch;padding:0;background:var(--bg)}
 .auth-side{position:relative;background:var(--nav-bg);color:var(--side-ink);overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:48px clamp(32px,5vw,72px)}
-/* Workshop scene made with ComfyUI. The overlay keeps the left, where the text sits, close to the panel colour. */
-.auth-scene{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:75% 60%}
-.auth-side::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--nav-bg) 20%,color-mix(in srgb,var(--nav-bg) 78%,transparent) 55%,color-mix(in srgb,var(--nav-bg) 35%,transparent)),linear-gradient(0deg,color-mix(in srgb,var(--nav-bg) 60%,transparent),transparent 40%)}
+.auth-side::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 70%);mask-image:linear-gradient(160deg,#000 10%,transparent 70%)}
 .auth-side-in{max-width:480px;display:flex;flex-direction:column;gap:28px}
 .auth-logo{font-size:32px}
 .auth-logo .wordmark{color:var(--side-ink)}

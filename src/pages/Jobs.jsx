@@ -6,7 +6,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { gbp, fD } from '../lib/format.js';
 import { JOB_STATE, jobSub } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
-import { ErrorBox, EmptyImg, ListSkeleton, DetailSkeleton } from '../components/ui.jsx';
+import { ErrorBox, ListSkeleton, DetailSkeleton } from '../components/ui.jsx';
 
 const LANES = [['dep', 'var(--amber)'], ['work', 'var(--blue)'], ['fitted', 'var(--accent)'], ['done', 'var(--green)']];
 
@@ -85,7 +85,7 @@ export function Jobs() {
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={6} className="empty"><EmptyImg name="jobs" /><b>No jobs here</b>Won quotes become jobs automatically.</td></tr>}
+            {!rows.length && <tr><td colSpan={6} className="empty"><b>No jobs here</b>Won quotes become jobs automatically.</td></tr>}
           </tbody>
         </table>
       </div>

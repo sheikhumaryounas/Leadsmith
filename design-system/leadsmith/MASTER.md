@@ -109,17 +109,6 @@ An inner radius is the outer radius minus the padding between them, and never be
 - No emoji in the interface.
 - Decorative icons get `aria-hidden="true"`. An icon-only button needs an `aria-label`.
 
-## Imagery
-
-Photos are made locally with ComfyUI and SD-Turbo. The workflows, prompts and seeds are in `design-system/leadsmith/comfyui/`, so every image can be made again.
-
-- **World.** A metal fabrication workshop: steel, workbenches, graphite shadows, one warm rust-orange light. No people, no text, no logos, no UI in the image.
-- **Where images go.** Only three places: the sign-in side panel (`/img/auth-scene.webp`), empty lists on Today, Jobs and Quotes (`/img/empty-*.webp`), and the social preview (`/og.jpg`). App screens with data carry no images; their moments are the charts and boards.
-- **Scene.** Calm empty space on the left for text, the subject lower right. On the panel it sits under a `--nav-bg` gradient that is near solid behind the text.
-- **Empty states.** One object per list, same studio style: warm grey surface, light from the left, a small rust-orange accent. 112px tile, `--r-card` radius, hairline outline, dimmed a little in dark mode. The text next to it says what happened, so the image has empty `alt`.
-- **Files.** WebP at twice the display size, fixed `width` and `height` on the element, `loading="lazy"` except the auth scene.
-- **Making them again.** Start ComfyUI (`python main.py --cpu`), then `node generate.mjs empty-today.json out.png` for each workflow. Capture the social card with Chrome at 1200×630 from `og.html` through the dev server.
-
 ## Shell
 
 - **Sidebar.** Graphite (`--nav-bg`). Brand row, the accent "Add enquiry" button with an `N` keycap, grouped nav, then Weekly report, Settings and the user at the bottom. The current item gets a `--side-hi` surface, a hairline and a 3px accent bar on its left edge. `[` collapses it to icons.
