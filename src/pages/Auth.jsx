@@ -3,10 +3,51 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/app-context.jsx';
 import { Wordmark } from '../components/Logo.jsx';
+import { Icon } from '../lib/icons.jsx';
 
 const Brand = () => (
   <div className="auth-brand"><Wordmark /></div>
 );
+
+const POINTS = [
+  ['reply', 'Replies drafted for every enquiry, asking only for what is missing'],
+  ['clock', 'Quotes chased on day 2, 5 and 10 until the customer answers'],
+  ['coin', 'Deposits, balances and invoices tracked until they are paid'],
+];
+
+const SAMPLE = [
+  ['Driveway gates', 'Harrogate', 'Needs you', 'p-you', '$2,950'],
+  ['Staircase balustrade', 'Leeds', 'Quote sent', 'p-sent', '$2,400'],
+  ['Juliet balconies ×2', 'York', 'Won', 'p-won', '$2,140'],
+];
+
+// Form on one side, what Leadsmith does on the other. The side panel hides on small screens.
+function AuthShell({ children }) {
+  return (
+    <div className="auth">
+      <aside className="auth-side">
+        <div className="auth-side-in">
+          <span className="auth-logo"><Wordmark /></span>
+          <h2>From enquiry to booked job, without the chasing.</h2>
+          <ul className="auth-points">
+            {POINTS.map(([icon, text]) => <li key={icon}><span><Icon name={icon} /></span>{text}</li>)}
+          </ul>
+          <div className="auth-sample" aria-hidden="true">
+            {SAMPLE.map(([job, town, stage, cls, v]) => (
+              <div className="auth-row" key={job}>
+                <div><b>{job}</b><small>{town}</small></div>
+                <span className={`pill ${cls}`}>{stage}</span>
+                <span className="mono">{v}</span>
+              </div>
+            ))}
+          </div>
+          <p className="auth-foot">Built for fabrication and metalwork shops.</p>
+        </div>
+      </aside>
+      <main className="auth-main"><div className="auth-card">{children}</div></main>
+    </div>
+  );
+}
 
 function useSubmit(fn) {
   const { signIn } = useApp();
@@ -33,8 +74,7 @@ export function Login() {
   const [f, setF] = useState({ email: '', password: '' });
   const { busy, error, submit } = useSubmit(() => api.post('/auth/login', f));
   return (
-    <div className="auth">
-      <div className="auth-card">
+    <AuthShell>
         <Brand />
         <h1>Log in</h1>
         <p className="lede">Your enquiries, quotes and jobs in one place.</p>
@@ -48,8 +88,7 @@ export function Login() {
         {import.meta.env.DEV && (
           <div className="demo-hint">Demo account: <code>dave@ridgewayfab.co.uk</code> / <code>leadsmith-demo</code></div>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -58,8 +97,7 @@ export function Signup() {
   const { busy, error, submit } = useSubmit(() => api.post('/auth/register', f));
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
-    <div className="auth">
-      <div className="auth-card">
+    <AuthShell>
         <Brand />
         <h1>Create your account</h1>
         <p className="lede">Set up Leadsmith for your business. It takes a minute.</p>
@@ -72,8 +110,7 @@ export function Signup() {
           <button className="btn btn-accent" disabled={busy} aria-busy={busy}>{busy ? 'Creating…' : 'Create account'}</button>
         </form>
         <p className="auth-alt">Already have an account? <Link to="/login">Log in</Link></p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -87,8 +124,7 @@ export function AcceptInvite() {
     api.get(`/auth/invite/${token}`).then(setInvite).catch((e) => setLoadError(e.message));
   }, [token]);
   return (
-    <div className="auth">
-      <div className="auth-card">
+    <AuthShell>
         <Brand />
         {loadError ? (
           <><h1>Invite not found</h1><p className="lede">{loadError}</p><p className="auth-alt"><Link to="/login">Go to log in</Link></p></>
@@ -106,7 +142,6 @@ export function AcceptInvite() {
             </form>
           </>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 }
