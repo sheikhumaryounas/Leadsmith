@@ -131,14 +131,13 @@ export function DashboardSkeleton() {
   return (
     <Busy>
       <HeadSk />
-      <div className="dash">
-        <div className="hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={52} r={8} style={{ marginTop: 16 }} /><Sk dark w={220} h={13} style={{ marginTop: 16 }} /><Sk dark w="min(620px,100%)" h={8} r={4} style={{ marginTop: 24 }} /></div>
-        <div className="tiles">{[0, 1, 2].map((i) => <div className="card tile" key={i}><Sk w={90} h={13} /><Sk w={120} h={28} style={{ marginTop: 8 }} /><Sk w={140} h={12} style={{ marginTop: 8 }} /></div>)}</div>
-        <div className="dash-row">
-          <div className="card pad dash-main">{[0, 1, 2, 3].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="60%" h={13} /><Sk w="30%" h={11} style={{ marginTop: 7 }} /></div></div>)}</div>
-          <div className="card pad dash-side">{[0, 1, 2].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="50%" h={13} /></div><Sk w={60} h={13} /></div>)}</div>
-        </div>
-        <div className="card pad"><Sk w={180} h={16} /><div className="sk-bars">{[30, 55, 38, 18, 44, 6, 86, 6].map((h, i) => <Sk key={i} w={24} h={`${h}%`} r={4} />)}</div></div>
+      <div className="bento">
+        <div className="hero b-hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={56} r={8} style={{ marginTop: 16 }} /><Sk dark w={220} h={13} style={{ marginTop: 16 }} /><Sk dark w="min(640px,100%)" h={10} r={5} style={{ marginTop: 28 }} /><Sk dark w="min(640px,100%)" h={52} r={6} style={{ marginTop: 16 }} /></div>
+        <div className="card focus calm b-focus"><Sk w={60} h={56} r={8} /><Sk w="70%" h={18} style={{ marginTop: 16 }} /><Sk w="90%" h={13} style={{ marginTop: 8 }} /><Sk w={140} h={38} r={10} style={{ marginTop: 'auto' }} /></div>
+        {[0, 1, 2].map((i) => <div className="card tile" key={i}><Sk w={120} h={30} r={8} /><Sk w={130} h={30} style={{ marginTop: 8 }} /><Sk w={140} h={12} style={{ marginTop: 8 }} /></div>)}
+        <div className="card pad b-need">{[0, 1, 2, 3].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="60%" h={13} /><Sk w="30%" h={11} style={{ marginTop: 7 }} /></div></div>)}</div>
+        <div className="card pad b-cash">{[0, 1, 2].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="50%" h={13} /></div><Sk w={60} h={13} /></div>)}</div>
+        <div className="card pad b-chart"><Sk w={180} h={16} /><div className="sk-bars">{[30, 55, 38, 18, 44, 6, 86, 6].map((h, i) => <Sk key={i} w={28} h={`${h}%`} r={4} />)}</div></div>
       </div>
     </Busy>
   );
