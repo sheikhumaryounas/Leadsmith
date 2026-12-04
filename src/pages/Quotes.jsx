@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
 import { useAction, useLoad } from '../lib/hooks.js';
 import { useApp } from '../lib/app-context.jsx';
-import { gbp, fD, fW } from '../lib/format.js';
+import { gbp, fD, fW, plural } from '../lib/format.js';
 import { nextShort, who } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { Avatar, StagePill, Confidence, ErrorBox, ListSkeleton } from '../components/ui.jsx';
@@ -23,9 +23,9 @@ export function Quotes() {
         <button className="btn btn-ghost" onClick={() => navigate('/follow-ups')}><Icon name="clock" />See follow-ups</button>
       </div>
       <div className="stats stagger">
-        <div className="card stat"><div className="l">Open quotes</div><div className="v">{gbp(sum(open))} <small>· {open.length}</small></div></div>
-        <div className="card stat"><div className="l">Won</div><div className="v" style={{ color: 'var(--green-ink)' }}>{gbp(sum(won))} <small>· {won.length}</small></div></div>
-        <div className="card stat"><div className="l">Win rate, decided quotes</div><div className="v">{decided ? Math.round((won.length / decided) * 100) : 0}%</div></div>
+        <div className="card stat"><div className="l">Open quotes</div><div className="v">{gbp(sum(open))}</div><div className="s">{plural(open.length, 'quote')} waiting on an answer</div></div>
+        <div className="card stat"><div className="l">Won</div><div className="v">{gbp(sum(won))}</div><div className="s">{plural(won.length, 'quote')} accepted</div></div>
+        <div className="card stat"><div className="l">Win rate</div><div className="v">{decided ? `${Math.round((won.length / decided) * 100)}%` : '—'}</div><div className="s">{decided ? `${won.length} won of ${decided} decided` : 'No quote decided yet'}</div></div>
       </div>
       <div className="tbl-wrap">
         <table className="rtable has-av">

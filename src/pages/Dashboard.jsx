@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useLoad } from '../lib/hooks.js';
-import { useApp } from '../lib/app-context.jsx';
 import { gbp, kf, fD, fLong, enqs, plural, first } from '../lib/format.js';
 import { PIPE_COLOURS, todoTitle } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
@@ -116,7 +115,6 @@ const why = (j) => (j.deposit && !j.depositPaidAt ? 'Deposit, not paid yet' : j.
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { business } = useApp();
   const { data: d, error, loading, reload } = useLoad(() => api.get('/dashboard'));
   if (!d) return loading ? <DashboardSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
   const need = d.needsYou;
@@ -126,8 +124,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="ph-head">
-        <div><div className="eyebrow">{business?.name || 'Your workshop'}</div><h1>{fLong()}</h1><p className="lede">{need.length ? <>You have <b>{plural(need.length, 'thing')}</b> to look at. Leadsmith is chasing the rest.</> : 'Nothing needs you right now. Leadsmith is chasing the rest.'}</p></div>
-        <button className="btn btn-ghost" onClick={() => navigate('/report')}><Icon name="chart" />Weekly report</button>
+        <h1>{fLong()}</h1>
       </div>
       <div className="bento stagger">
         <section className="hero b-hero">
@@ -140,7 +137,7 @@ export default function Dashboard() {
         </section>
 
         <section className={`card focus b-focus ${need.length ? '' : 'calm'}`} aria-labelledby="focus-h">
-          <span className="focus-n" aria-hidden="true">{need.length}</span>
+          {need.length ? <span className="focus-n" aria-hidden="true">{need.length}</span> : <span className="focus-ok" aria-hidden="true"><Icon name="check" /></span>}
           <h2 id="focus-h">{need.length ? `${need.length === 1 ? 'Thing needs' : 'Things need'} you today` : 'All caught up'}</h2>
           <p className="muted">{need.length ? <>Start with <b>{todoTitle(need[0]).replace(/^(\w)/, (m) => m.toLowerCase())}</b>.</> : 'Leadsmith is chasing the rest. New enquiries show up here.'}</p>
           {need.length > 0 && (
@@ -149,10 +146,11 @@ export default function Dashboard() {
               <span>{need.slice(0, 2).map((e) => first(e.contact || e.name)).join(', ')}{need.length > 2 ? ` and ${need.length - 2} more` : ''}</span>
             </div>
           )}
-          <div className="focus-acts">
-            {need.length ? <button className="btn btn-accent" onClick={() => navigate(`/enquiries/${need[0].id}`)}>Start now<Icon name="arrow" /></button> : null}
-            <button className={`btn ${need.length ? 'btn-ghost' : 'btn-accent'}`} onClick={() => navigate('/today')}>Open Today</button>
-          </div>
+          {need.length > 0 && (
+            <div className="focus-acts">
+              <button className="btn btn-accent" onClick={() => navigate(`/enquiries/${need[0].id}`)}>Start now<Icon name="arrow" /></button>
+            </div>
+          )}
         </section>
 
         <Tile label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} onClick={() => navigate('/quotes')} />
@@ -176,7 +174,7 @@ export default function Dashboard() {
                 <li key={e.id}><button onClick={() => navigate(`/enquiries/${e.id}`)}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job}</small></span><Icon name="next" className="row-go" /></button></li>
               ))}
             </ul>
-          ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />Nothing needs you. Leadsmith is chasing the rest.</div>}
+          ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />No replies or quotes waiting on you</div>}
         </section>
         <section className="card pad b-cash">
           <div className="ch"><h2>Money to collect</h2><span className="faint mono">{plural(d.toCollect.jobs.length, 'job')}</span></div>

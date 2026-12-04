@@ -12,7 +12,7 @@ v2 (December 2026) replaced the light sidebar and Archivo/IBM Plex with a graphi
 - **Character.** Plain-spoken, workmanlike, a little warm.
 - **World.** A fab shop: graphite steel, chalk on steel, job sheets, the rust colour of cut steel.
 - **Moments.** The graphite pipeline card and the "needs you" card on the Dashboard, and the weekly chart. These carry colour. Everything else stays quiet.
-- **Signature.** Every $ figure, job number and count is set in Geist Mono with tabular figures.
+- **Signature.** References are set in Geist Mono: job, quote and invoice numbers (`J-0088`, `Q0142`, `INV-0088`), keycaps, chart axis labels and small counts. Money and big figures are Geist with tabular figures, so commas sit tight.
 
 ## Themes
 
@@ -42,7 +42,7 @@ One warm neutral ramp, one accent, toned semantic colours. Never use a raw hex i
 | `--accent-deep` | `#9a3b10` | `#f4965f` | Accent used as text or links |
 | `--accent-tint` / `--accent-line` / `--accent-ring` | tints | tints | "Needs you" states and the focus ring on fields |
 | `--green*`, `--blue*`, `--amber*`, `--red*` | see `:root` | see dark block | Status only: won, sent, due, lost or error |
-| `--brand` | `#ff6b1a` | same | The anvil mark and the current nav icon only |
+| `--brand` | `#ff6b1a` | same | The anvil mark only |
 
 ### Contrast
 
@@ -64,7 +64,8 @@ All 27 key pairs pass in both themes (54 checks, run 2026-12-04): text 4.5:1 on 
 | Section title `h2` | Geist | 16 (18 in the focus card) | 600, -0.015em |
 | Body, nav | Geist | 14 / 1.5 | 400, 500 |
 | Labels, meta, captions | Geist | 12 to 13 | 400 to 500 |
-| Figures, money, counts, job numbers | Geist Mono | 12 to 60 | 400 to 500, large figures -0.03 to -0.04em |
+| Money and big figures | Geist, tabular figures | 14 to 60 | 500, large figures -0.025 to -0.03em |
+| Job, quote and invoice numbers, small counts, axis labels | Geist Mono | 11 to 13 | 400 to 500 |
 
 - Weights are 400 and 500, with 600 for headings and `b`/`strong`. Never 700 or more.
 - Sentence case everywhere. No uppercase labels with letter spacing.
@@ -105,7 +106,7 @@ An inner radius is the outer radius minus the padding between them, and never be
 
 - Line icons from `src/lib/icons.jsx`, rendered with `<Icon name="…" />`. Add new ones there in the same style: 24 viewBox, stroke 1.7, round caps.
 - 16px inline and in buttons, 18px in the sidebar and top bar.
-- Icons take their text's colour. The only coloured icons are the current nav item (`--brand`) and the auth side panel points.
+- Icons take their text's colour. The only coloured icons are the auth side panel points; the current nav item's icon is `--side-ink`.
 - No emoji in the interface.
 - Decorative icons get `aria-hidden="true"`. An icon-only button needs an `aria-label`.
 
@@ -121,8 +122,8 @@ An inner radius is the outer radius minus the padding between them, and never be
 - **Buttons.** `btn-accent` is the primary action, one per view. `btn-ghost` is secondary. `btn-dark` and `btn-green` are kept for the draft and won flows, and `btn-bar` goes on graphite bars. Buttons are 38 tall (`btn-sm` 32, `btn-lg` 44, 44 on touch). Pressing one scales it to .98. A disabled primary turns neutral (`--stripe` with muted text), never faded orange.
 - **Cards.** `.card` is a surface with a `--line` border, `--r-card` and `--shadow-sm`.
 - **Dashboard bento.** A 12-column grid: hero (8) + focus card (4), three stat tiles (4 each), needs-you list (7) + money to collect (5), chart (12). Under 1100 the pairs stack; under 860 the tiles stack.
-- **Focus card.** Accent-tinted. The count in big mono, what needs doing, the first task, stacked avatars, then Start now and Open Today. It turns neutral with a green count when nothing needs you.
-- **Stat tiles.** A label, a mono figure and one line saying what it counts. No icons or sparklines. An extra line is allowed only when it is real data: a green delta pill with what it compares to, or the paid meter on "Still to collect". Linked tiles show an arrow and lift 2px on hover.
+- **Focus card.** Accent-tinted. The count as a big figure, what needs doing, the first task, stacked avatars, then one Start now button (Open Today lives on the Needs you card). When nothing needs you it turns neutral with a green check tile and no button.
+- **Stat tiles.** A label, a figure and one line saying what it counts. No icons or sparklines. An extra line is allowed only when it is real data: a green delta pill with what it compares to, or the paid meter on "Still to collect". Linked tiles show an arrow and lift 2px on hover.
 - **Tables.** Header `--surface-2` with `--ink-3` 12px text, then `--divider` rows. Rows that link somewhere get `data-go`: `--surface-2` hover plus a 3px accent bar on the first cell, also on keyboard focus. Right-align numbers with `.r`.
 - **Boards.** Enquiries (pipeline) and Jobs both have a board view. Each column has a stage dot in its pipeline colour, a count, the column total in mono, and a dashed "Nothing here" when empty. Cards lift 1px on hover.
 - **Pills.** `StagePill` is for status only, one per row, with a small dot in its own colour.
@@ -169,6 +170,8 @@ An inner radius is the outer radius minus the padding between them, and never be
 ## Copy
 
 - The title names the page or the period. No greetings.
+- Say a thing once per screen. If a card already says "All caught up", the title and the other cards say something else or nothing.
+- One action per destination on a screen: no second "Open Today" or "Weekly report" when the sidebar or a card header already links there.
 - No exclamation marks, and no full stop on labels, buttons, headlines or single-line ledes.
 - Say what changed and compared to what, like `+$4,200 this week`.
 - Use the workshop's own words: enquiry, quote, job, deposit, balance, fitting.

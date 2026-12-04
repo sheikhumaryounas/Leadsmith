@@ -62,7 +62,7 @@ export function Jobs() {
         <div className="card stat"><div className="l">Jobs won</div><div className="v">{jobs.length}</div></div>
         <div className="card stat"><div className="l">Work booked</div><div className="v">{gbp(jobs.reduce((a, j) => a + j.price, 0))}</div></div>
         <div className="card stat"><div className="l">Still to collect</div><div className="v">{gbp(jobs.reduce((a, j) => a + j.due, 0))}</div></div>
-        <div className="card stat dark"><div className="l">Completed</div><div className="v">{done} <small style={{ color: 'var(--side-ink-2)' }}>of {jobs.length}</small></div></div>
+        <div className="card stat"><div className="l">Completed</div><div className="v">{done} <small>of {jobs.length}</small></div></div>
       </div>
       {mode === 'board' ? <JobBoard jobs={jobs} /> : <>
       <div className="chips" role="group" aria-label="Filter jobs">

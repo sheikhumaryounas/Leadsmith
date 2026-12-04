@@ -32,11 +32,10 @@ export default function Today() {
   return (
     <>
       <div className="ph-head">
-        <div><div className="eyebrow">{fLong()}</div><h1>{WORDS[need.length] || `${need.length} things need`} you</h1></div>
-        <Search value={q} onChange={setQ} />
+        <div><h1>Today</h1><p className="lede">{fLong()}</p></div>
       </div>
       <section className="sec">
-        <h2>Needs you</h2>
+        <h2>{need.length ? `${WORDS[need.length] || `${need.length} things need`} you` : 'Needs you'}</h2>
         {need.length ? (
           <div className="card needs">
             {need.map((e, i) => {
@@ -55,7 +54,7 @@ export default function Today() {
         <p className="note">Nothing is sent to a customer until you approve it.</p>
       </section>
       <section className="card sec list-card">
-        <div className="list-head"><h2>All enquiries</h2><FilterChips list={list} value={filter} onChange={setFilter} /></div>
+        <div className="list-head"><h2>All enquiries</h2><Search value={q} onChange={setQ} /><FilterChips list={list} value={filter} onChange={setFilter} /></div>
         <EnquiryTable rows={list.filter(fn).filter((e) => matches(e, q))} />
       </section>
     </>
