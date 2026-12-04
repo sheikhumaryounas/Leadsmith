@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/app-context.jsx';
 import { Icon } from '../lib/icons.jsx';
-import { Modal } from './ui.jsx';
+import { Modal, keepTyped } from './ui.jsx';
 
 const EMPTY = { name: '', email: '', phone: '', town: '', postcode: '', job: '', channel: 'Phone note', message: '' };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,13 +56,15 @@ export function NewEnquiryModal({ onClose, onCreated }) {
     }
   }
 
+  const ok = keepTyped(Object.keys(EMPTY).some((k) => k !== 'channel' && String(f[k]).trim()));
   return (
     <Modal
       title="Add an enquiry"
       icon="plus"
       onClose={onClose}
+      canClose={ok}
       footer={<>
-        <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+        <button className="btn btn-ghost" onClick={() => ok() && onClose()}>Cancel</button>
         <button className="btn btn-accent" form="new-enquiry" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Adding…' : 'Add enquiry'}</button>
       </>}
     >

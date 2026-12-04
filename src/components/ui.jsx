@@ -37,14 +37,17 @@ export function trapTab(e, root) {
   }
 }
 
-export function Modal({ title, icon, onClose, children, footer, narrow = true, tools }) {
+export function Modal({ title, icon, onClose, children, footer, narrow = true, tools, canClose }) {
   const box = useRef(null);
   // Esc, the backdrop and Close play the exit first. A parent that closes the modal itself (after a save) skips it.
   const [closing, setClosing] = useState(false);
   const done = useRef(onClose);
   done.current = onClose;
+  const may = useRef(canClose);
+  may.current = canClose;
   const close = useCallback(() => {
     if (done.closing) return;
+    if (may.current && !may.current()) return;
     done.closing = true;
     setClosing(true);
     setTimeout(() => done.current(), window.matchMedia('(max-width:560px)').matches ? 200 : 160);
@@ -76,6 +79,21 @@ export function Modal({ title, icon, onClose, children, footer, narrow = true, t
     </div>
   );
 }
+
+// Asks before something that can't be taken back. Focus starts on Cancel, the safe choice.
+export function ConfirmModal({ title, children, cta, onConfirm, onClose }) {
+  return (
+    <Modal title={title} onClose={onClose} footer={<>
+      <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+      <button className="btn btn-danger" onClick={() => { onClose(); onConfirm(); }}>{cta}</button>
+    </>}>
+      <p style={{ margin: 0 }}>{children}</p>
+    </Modal>
+  );
+}
+
+// For modals that hold typed text: Esc, the backdrop, Close and Cancel ask before throwing it away.
+export const keepTyped = (dirty) => () => !dirty || window.confirm('Discard what you typed?');
 
 export function Loading({ label = 'Loading…' }) {
   return <div className="loading" role="status"><span className="spinner" aria-hidden="true" />{label}</div>;

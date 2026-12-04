@@ -80,7 +80,7 @@ export function AppProvider({ children }) {
   }, [arm, disarm]);
 
   // Shows "message · Undo" for a few seconds. Resolves true if it should go ahead, false if undone.
-  const hold = useCallback((message, ms = HOLD_MS) => new Promise((resolve) => {
+  const hold = useCallback((message, ms = HOLD_MS, undone = 'Cancelled. Nothing was sent.') => new Promise((resolve) => {
     if (holdRef.current) holdRef.current.finish(true);
     let done = false;
     const finish = (go) => {
@@ -88,7 +88,7 @@ export function AppProvider({ children }) {
       done = true;
       if (live.current?.fn === send) disarm();
       holdRef.current = null;
-      if (!go) toast('Cancelled. Nothing was sent.');
+      if (!go) toast(undone);
       resolve(go);
     };
     const send = () => finish(true);

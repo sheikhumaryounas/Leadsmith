@@ -74,14 +74,28 @@ export function useAction(toast) {
   return { busy, run };
 }
 
+// Waits for typing to pause before calling `fn`. A call still waiting when the page closes or the
+// person moves to another page is sent at once, so autosaved notes are never dropped.
 export function useDebounced(fn, ms = 600) {
   const t = useRef();
+  const pending = useRef(null);
   const fnRef = useRef(fn);
   fnRef.current = fn;
-  useEffect(() => () => clearTimeout(t.current), []);
+  useEffect(() => {
+    const flush = () => {
+      clearTimeout(t.current);
+      if (!pending.current) return;
+      const args = pending.current;
+      pending.current = null;
+      fnRef.current(...args);
+    };
+    window.addEventListener('pagehide', flush);
+    return () => { window.removeEventListener('pagehide', flush); flush(); };
+  }, []);
   return useCallback((...args) => {
     clearTimeout(t.current);
-    t.current = setTimeout(() => fnRef.current(...args), ms);
+    pending.current = args;
+    t.current = setTimeout(() => { pending.current = null; fnRef.current(...args); }, ms);
   }, [ms]);
 }
 

@@ -7,6 +7,7 @@ import { gbp, fD } from '../lib/format.js';
 import { JOB_STATE, jobSub } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { ErrorBox, ListSkeleton, DetailSkeleton } from '../components/ui.jsx';
+import { HOLD_MS } from '../lib/app-context.jsx';
 
 const LANES = [['dep', 'var(--amber)'], ['work', 'var(--blue)'], ['fitted', 'var(--accent)'], ['done', 'var(--green)']];
 
@@ -96,7 +97,7 @@ export function Jobs() {
 
 export function JobDetail() {
   const { id } = useParams();
-  const { user, toast, refreshCounts } = useApp();
+  const { user, toast, hold, refreshCounts } = useApp();
   const office = user.role !== 'jobsheets';
   const { busy, run } = useAction(toast);
   const { data, error, loading, reload, setData } = useLoad(() => api.get(`/jobs/${id}`), [id]);
@@ -110,14 +111,15 @@ export function JobDetail() {
   const steps = [['Won', fD(j.wonAt)], ['Deposit paid', j.deposit ? fD(j.depositPaidAt) : 'Not needed'], ['Fitted', fD(j.fittedAt)], ['Paid in full', fD(j.paidFullAt)]];
   const doneN = [true, !!(j.depositPaidAt || !j.deposit), !!j.fittedAt, !!j.paidFullAt];
   const cur = doneN.indexOf(false);
-  const step = async (path, ok) => {
-    const out = await run(path, () => api.post(`/jobs/${id}/${path}`), ok);
+  // Payment and fitting steps wait a few seconds with an Undo, like sending an email.
+  const step = async (path, ok, doing) => {
+    const out = await run(path, async () => ((await hold(doing, HOLD_MS, 'Undone. Nothing changed.')) ? api.post(`/jobs/${id}/${path}`) : null), ok);
     if (out) { setData(out); refreshCounts(); }
   };
   const action = !office ? null
-    : j.state === 'dep' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('deposit-paid', `Deposit recorded for ${j.number}.`)}>Record deposit paid</button>
-    : j.state === 'work' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('fitted', `${j.number} marked as fitted. The balance invoice is ready.`)}>Mark as fitted</button>
-    : j.state === 'fitted' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('paid', `${j.number} is paid in full.`)}>Record balance paid</button>
+    : j.state === 'dep' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('deposit-paid', `Deposit recorded for ${j.number}.`, `Recording the deposit for ${j.number}…`)}>Record deposit paid</button>
+    : j.state === 'work' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('fitted', `${j.number} marked as fitted. The balance invoice is ready.`, `Marking ${j.number} as fitted…`)}>Mark as fitted</button>
+    : j.state === 'fitted' ? <button className="btn btn-accent" disabled={!!busy} aria-busy={!!busy} onClick={() => step('paid', `${j.number} is paid in full.`, `Recording ${j.number} as paid in full…`)}>Record balance paid</button>
     : <span className="pill p-paid"><Icon name="check" />Completed</span>;
   const share = async () => {
     const text = `${j.number} · ${j.title}\n${j.customer}, ${j.site}\n${j.specs.map((x) => `${x.k}: ${x.v}`).join('\n')}\nAccess: ${j.access || 'Not recorded'}`;

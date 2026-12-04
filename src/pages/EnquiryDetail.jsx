@@ -6,7 +6,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { gbp, fD, fW, fRel, plural, toPence, first } from '../lib/format.js';
 import { who, nextShort } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
-import { Confidence, ErrorBox, Modal, Seg, DetailSkeleton } from '../components/ui.jsx';
+import { Confidence, ErrorBox, Modal, Seg, DetailSkeleton, keepTyped } from '../components/ui.jsx';
 
 const RANK = { needs_info: 1, waiting: 2, ready: 3, quoted: 4, won: 5, lost: 5 };
 const STEPS = ['New enquiry', 'Needs your OK', 'Waiting on customer', 'Ready to price', 'Quote sent', 'Won or lost'];
@@ -265,9 +265,10 @@ function QuotedCard({ e, act, busy, business, open }) {
 
 function TextModal({ title, icon, label, initial = '', submit, cta, onClose, busy }) {
   const [text, setText] = useState(initial);
+  const ok = keepTyped(text.trim() !== initial.trim());
   return (
-    <Modal title={title} icon={icon} onClose={onClose} footer={<>
-      <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+    <Modal title={title} icon={icon} onClose={onClose} canClose={ok} footer={<>
+      <button className="btn btn-ghost" onClick={() => ok() && onClose()}>Cancel</button>
       <button className="btn btn-accent" disabled={!text.trim() || busy} onClick={() => submit(text)}>{cta}</button>
     </>}>
       <div className="form"><div><label htmlFor="tm">{label}</label><textarea id="tm" style={{ minHeight: 200 }} value={text} maxLength={5000} onChange={(ev) => setText(ev.target.value)} /></div></div>
@@ -309,6 +310,7 @@ export default function EnquiryDetail() {
   const act = async (key, path, body, ok) => {
     const out = await run(key, async () => {
       if (SENDS[key] && !(await hold(`${SENDS[key]} to ${who(data.enquiry)}…`))) return null;
+      if (key === 'won' && !(await hold(`Booking ${who(data.enquiry)} in as won…`, undefined, 'Undone. Still open.'))) return null;
       return api.post(`/enquiries/${id}/${path}`, body);
     }, ok);
     if (out) { setData((d) => ({ ...d, enquiry: out.enquiry })); refreshCounts(); }

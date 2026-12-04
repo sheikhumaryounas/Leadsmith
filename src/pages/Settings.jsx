@@ -4,7 +4,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { useLoad } from '../lib/hooks.js';
 import { fRel, initials } from '../lib/format.js';
 import { Icon } from '../lib/icons.jsx';
-import { Switch, Seg } from '../components/ui.jsx';
+import { Switch, Seg, ConfirmModal } from '../components/ui.jsx';
 
 const SECTIONS = [
   ['business', 'Business', 'store'], ['connections', 'Inbox and website form', 'link'], ['replies', 'Replies', 'reply'],
@@ -84,6 +84,7 @@ function Team({ toast, isOwner }) {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState('jobsheets');
   const [link, setLink] = useState('');
+  const [leaving, setLeaving] = useState(null);
   const invite = async () => {
     try {
       const out = await api.post('/team/invites', { email, role });
@@ -103,7 +104,7 @@ function Team({ toast, isOwner }) {
         <div className="set-row" key={m.id}>
           <span className="av-sm">{initials(m.name)}</span>
           <div className="tx"><b>{m.name}</b><span>{m.email} · {ROLE[m.role]}</span></div>
-          {isOwner && m.role !== 'owner' && <button className="btn btn-ghost btn-sm" onClick={() => remove(`/team/members/${m.id}`, `${m.name} removed.`)}>Remove</button>}
+          {isOwner && m.role !== 'owner' && <button className="btn btn-ghost btn-sm" onClick={() => setLeaving(m)}>Remove</button>}
         </div>
       ))}
       {data?.invites.map((i) => (
@@ -119,6 +120,11 @@ function Team({ toast, isOwner }) {
           <label className="fl"><span>They can</span><select value={role} onChange={(e) => setRole(e.target.value)}><option value="jobsheets">See job sheets only</option><option value="full">See everything</option></select></label>
           <button className="btn btn-ghost btn-lg" disabled={!email.includes('@')} onClick={invite}>Send invite</button>
         </div>
+      )}
+      {leaving && (
+        <ConfirmModal title={`Remove ${leaving.name}?`} cta="Remove" onClose={() => setLeaving(null)} onConfirm={() => remove(`/team/members/${leaving.id}`, `${leaving.name} removed.`)}>
+          {leaving.name} loses access to Leadsmith straight away. You can invite them again later.
+        </ConfirmModal>
       )}
       {link && <p className="hint">No mail server is set up, so share this link yourself: <span className="mono">{link}</span></p>}
     </>
@@ -194,6 +200,7 @@ export default function Settings() {
     if (f.areas.length >= 20) return setAreaErr('You can add up to 20 towns');
     setF({ ...f, areas: [...f.areas, v] }); setNewArea(''); setAreaErr(''); setDirty(true);
   };
+  const [askKey, setAskKey] = useState(false);
   const newKey = async () => {
     try { const { business: b } = await api.post('/settings/form-key'); setBusiness(b); toast('New form address made. Update your website form.'); } catch (err) { toast(err.message, 'error'); }
   };
@@ -239,9 +246,14 @@ export default function Settings() {
 
           <Card id="connections" title="Inbox and website form" desc="Where Leadsmith picks up new enquiries.">
             <Row title="Website quote form" sub="Enquiries sent to this address arrive in Today with a reply drafted.">
-              <div className="acts"><span className="pill p-paid">Live</span><button className="btn btn-ghost" onClick={() => copy(snippet, 'Form code copied.')}>Copy form code</button>{isOwner && <button className="btn btn-ghost" onClick={newKey}>New address</button>}</div>
+              <div className="acts"><span className="pill p-paid">Live</span><button className="btn btn-ghost" onClick={() => copy(snippet, 'Form code copied.')}>Copy form code</button>{isOwner && <button className="btn btn-ghost" onClick={() => setAskKey(true)}>New address</button>}</div>
             </Row>
             <div className="code-box">{formUrl}</div>
+            {askKey && (
+              <ConfirmModal title="Make a new form address?" cta="Make new address" onClose={() => setAskKey(false)} onConfirm={newKey}>
+                The form on your website stops working until you paste in the new code. Only do this if the old address is getting spam.
+              </ConfirmModal>
+            )}
             <Row title="Email inbox" sub="Reading your inbox automatically is coming next. For now, add email enquiries with “Add enquiry”.">
               <span className="pill p-stopped">Coming soon</span>
             </Row>
