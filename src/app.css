@@ -74,11 +74,11 @@
 .toast.err,.toast.error{background:var(--red)}
 .toast-ic{display:grid;place-items:center;width:20px;height:20px;flex:none}
 .toast-ic svg{width:20px;height:20px}
-.toast-check circle{fill:none;stroke:var(--green-mark);stroke-width:2;stroke-dasharray:64;stroke-dashoffset:64;animation:draw .45s ease-out forwards}
-.toast-check path{fill:none;stroke:var(--green-mark);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:draw .3s .3s ease-out forwards}
+.toast-check circle{fill:none;stroke:var(--green-mark);stroke-width:2;stroke-dasharray:64;stroke-dashoffset:64;animation:draw 200ms var(--ease) forwards}
+.toast-check path{fill:none;stroke:var(--green-mark);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:draw 200ms 80ms var(--ease) forwards}
 .toast.show .toast-ic{animation:pop 200ms var(--ease)}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
 .toast-ring{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#f08a52;animation:spin .8s linear infinite}
 .toast-msg{flex:1;min-width:0}
 .toast-act{flex:none;margin-left:8px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;font-size:13px;padding:6px 12px;min-height:32px}
@@ -89,7 +89,7 @@
 @media (prefers-reduced-motion:reduce){.sk,.toast-check circle,.toast-check path,.toast-bar,.toast-ring{animation:none!important;stroke-dashoffset:0}}
 
 /* Accessibility: skip link, field errors, busy buttons, touch targets */
-.skip{position:fixed;left:16px;top:-64px;z-index:100;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;font-weight:600;text-decoration:none;transition:top 150ms var(--ease)}
+.skip{position:fixed;left:16px;top:-64px;z-index:100;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;font-weight:600;text-decoration:none}
 .skip:focus{top:16px}
 .err{display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:var(--red);font-weight:500;font-size:13px}
 .err svg{width:16px;height:16px;flex:none;margin-top:2px}
@@ -159,7 +159,7 @@
 @media (max-width:560px){.draft-b{padding:4px 16px 0}.draft-h,.draft-f{padding-inline:16px}}
 
 /* Settings: sticky save bar while there are unsaved changes */
-.savebar{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 12px 12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow-md);animation:enter 200ms var(--ease) both}
+.savebar{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:12px 12px 12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow-md);}
 .savebar{transition:opacity 220ms var(--ease),transform 220ms var(--ease)}
 @starting-style{.savebar{opacity:0;transform:translateY(8px)}}
 .savebar span{font-size:13px;color:var(--side-ink-2)}
@@ -176,12 +176,11 @@
 .stagger > *{animation:rise 260ms var(--ease) backwards}
 .stagger > *:nth-child(2){animation-delay:40ms}
 .stagger > *:nth-child(3){animation-delay:80ms}
-.stagger > *:nth-child(4){animation-delay:120ms}
-.stagger > *:nth-child(5){animation-delay:160ms}
-.stagger > *:nth-child(6){animation-delay:200ms}
-.stagger > *:nth-child(7){animation-delay:240ms}
-.stagger > *:nth-child(n+8){animation-delay:280ms}
+.stagger > *:nth-child(n+4){animation-delay:120ms}
+/* pages opened from the keyboard (0-6, comma) appear at once */
+.wrap.instant,.wrap.instant .stagger > *{animation:none}
 /* colours cross-fade only while the theme is switching */
+.theming .theme-ic svg{transition:transform 250ms var(--ease),opacity 200ms var(--ease)!important}
 .theming,.theming *,.theming *::before,.theming *::after{transition:background-color 280ms var(--ease),border-color 280ms var(--ease),color 280ms var(--ease),box-shadow 280ms var(--ease)!important}
 
 .avatar.xs{width:28px;height:28px;font-size:11px}
@@ -300,7 +299,6 @@
    and nothing moves or scales. Colour and opacity transitions stay, they help orientation. */
 @media (prefers-reduced-motion:reduce){
   @keyframes rise{from{opacity:0}to{opacity:1}}
-  @keyframes enter{from{opacity:0}to{opacity:1}}
   @keyframes pop-in{from{opacity:0}to{opacity:1}}
   @keyframes pop-out{from{opacity:1}to{opacity:0}}
   @keyframes sheet{from{opacity:0}to{opacity:1}}
@@ -311,6 +309,7 @@
   .toast,.theme-ic svg{transition-property:opacity!important}
   .toast{transform:translate(-50%,0)}
   .theme-ic svg{transform:none!important}
+  .switch::after{transition:none}
   @keyframes tip-in{from{opacity:0}to{opacity:1}}
   .ctip{transform:translateX(-50%)}
   .focus-ok path{animation:none;stroke-dashoffset:0}

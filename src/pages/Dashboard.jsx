@@ -45,6 +45,9 @@ function PipelineStrip({ d, onPick }) {
 // One series, so no legend: the title names it. Each column has its own tooltip, and the table view sits below.
 function WeeklyChart({ weekly }) {
   const [hover, setHover] = useState(null);
+  // The first tooltip in a sweep animates; moving to the next bar swaps it at once.
+  const [warm, setWarm] = useState(false);
+  const show = (i) => { setWarm(hover !== null); setHover(i); };
   const max = Math.max(1, ...weekly.map((w) => w.value));
   const step = niceStep(max / 3);
   const top = Math.ceil(max / step) * step;
@@ -71,14 +74,14 @@ function WeeklyChart({ weekly }) {
                 className={`cbar ${hi ? 'best' : ''} ${w.value ? '' : 'zero'} ${w.current ? 'now' : ''} ${hover === i ? 'on' : ''}`}
                 tabIndex={0}
                 aria-label={label}
-                onMouseEnter={() => setHover(i)}
-                onFocus={() => setHover(i)}
-                onBlur={() => setHover(null)}
+                onMouseEnter={() => show(i)}
+                onFocus={() => show(i)}
+                onBlur={(e) => { if (!e.relatedTarget?.classList.contains('cbar')) setHover(null); }}
               >
                 {hi && hover !== i && <b style={{ bottom: `calc(${h}% + 8px)` }}>{kf(w.value)}</b>}
-                <i style={{ height: `${h}%`, animationDelay: `${i * 30}ms` }} />
+                <i style={{ height: `${h}%`, animationDelay: `${Math.min(i, 8) * 30}ms` }} />
                 {hover === i && (
-                  <span className="ctip" role="tooltip" style={{ bottom: `calc(${Math.max(h, 2)}% + 10px)` }}>
+                  <span className={`ctip ${warm ? 'warm' : ''}`} role="tooltip" style={{ bottom: `calc(${Math.max(h, 2)}% + 10px)` }}>
                     <small>Week of {fD(w.weekOf)}{w.current ? ', so far' : ''}</small>
                     <strong>{gbp(w.value)}</strong>
                     <small>{w.value ? `${plural(w.jobs, 'job')} won` : 'Nothing won'}</small>

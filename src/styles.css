@@ -79,7 +79,7 @@ a{color:inherit}
 
 /* shell: graphite sidebar that collapses to icons, glass top bar, dotted steel workspace */
 .app{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100%}
-.side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;transition:width 220ms var(--ease),padding 220ms var(--ease);z-index:30}
+.side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;z-index:30}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo-tile{width:34px;height:34px;border-radius:9px;background:var(--brand-ink);color:var(--brand);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -575,13 +575,14 @@ td.r,th.r{text-align:right}
 .cbar{flex:1;position:relative;outline-offset:-2px;border-radius:var(--r-sm);cursor:default}
 .cbar::before{content:"";position:absolute;inset:0 2px;border-radius:var(--r-sm);background:var(--stripe);opacity:0;transition:opacity 150ms var(--ease)}
 .cbar.on::before{opacity:.7}
-.cbar i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(32px,64%);background:var(--steel);border-radius:4px 4px 0 0;transform-origin:bottom;animation:col-up 320ms var(--ease) both}
+.cbar i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(32px,64%);background:var(--steel);border-radius:4px 4px 0 0;transform-origin:bottom;animation:col-up 280ms var(--ease) both}
 .cbar.best i{background:var(--accent)}
 .cbar.now:not(.best) i{background:repeating-linear-gradient(135deg,var(--steel) 0 3px,color-mix(in srgb,var(--steel) 55%,transparent) 3px 6px)}
 .cbar.zero i{height:2px!important;background:var(--line-2);border-radius:1px}
 .cbar b{position:absolute;left:-10px;right:-10px;text-align:center;font-family:var(--display);font-weight:500;font-size:12px}
 @keyframes col-up{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
 .ctip{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;gap:1px;min-width:132px;padding:8px 12px;border-radius:var(--r);background:var(--side);color:var(--side-ink);border:1px solid var(--side-line);box-shadow:var(--shadow-md);pointer-events:none;white-space:nowrap;transform-origin:50% 100%;animation:tip-in 150ms var(--ease) both}
+.ctip.warm{animation:none}
 @keyframes tip-in{from{opacity:0;transform:translateX(-50%) translateY(4px) scale(.97)}to{opacity:1;transform:translateX(-50%)}}
 .ctip small{font-size:12px;color:var(--side-ink-2)}
 .ctip strong{font-family:var(--display);font-size:16px;font-weight:500}
@@ -640,8 +641,6 @@ td.r,th.r{text-align:right}
 .btn:active{transform:scale(.97)}
 tbody tr[data-go] td{transition:background-color 120ms var(--ease)}
 .empty-art{display:block;width:72px;height:72px;margin:0 auto 12px}
-@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#view.enter{animation:enter 220ms var(--ease) both}
 
 /* settings */
 .set-wrap{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:24px}

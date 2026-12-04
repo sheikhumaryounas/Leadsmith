@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../lib/icons.jsx';
 import { useApp } from '../lib/app-context.jsx';
@@ -54,6 +54,9 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const office = user?.role !== 'jobsheets';
+  // A page opened with a shortcut key appears at once; one opened with a click fades in.
+  const keyNav = useRef(null);
+  const go = useCallback((to) => { keyNav.current = to; navigate(to); }, [navigate]);
   const title = (TITLES.find(([re]) => re.test(location.pathname)) || [null, ''])[1];
 
   useEffect(() => { refreshCounts(); window.scrollTo(0, 0); }, [location.pathname, refreshCounts]);
@@ -71,10 +74,10 @@ export function Layout() {
     else if (e.key === 't' || e.key === 'T') toggle();
     else if (e.key === '/') { e.preventDefault(); setCmd(true); }
     else if (!office) return;
-    else if (ROUTES[e.key]) navigate(ROUTES[e.key]);
-    else if (e.key === ',') navigate('/settings');
+    else if (ROUTES[e.key]) go(ROUTES[e.key]);
+    else if (e.key === ',') go('/settings');
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setAdding(true); }
-  }, [mini, setMini, navigate, office, toggle]);
+  }, [mini, setMini, go, office, toggle]);
   useEffect(() => {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -155,7 +158,7 @@ export function Layout() {
             </div>
           </div>
         </header>
-        <main className="main" id="main" tabIndex={-1}><div className="wrap" key={location.pathname}><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
+        <main className="main" id="main" tabIndex={-1}><div className={`wrap ${keyNav.current === location.pathname ? 'instant' : ''}`} key={location.pathname}><Outlet context={{ openNew: () => setAdding(true) }} /></div></main>
       </div>
       {cmd && <CommandPalette onClose={() => setCmd(false)} pages={pages} actions={actions} searchEnquiries={office} />}
       {adding && <NewEnquiryModal onClose={() => setAdding(false)} onCreated={(e) => { setAdding(false); refreshCounts(); navigate(`/enquiries/${e.id}`); }} />}

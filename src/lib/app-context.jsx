@@ -117,29 +117,35 @@ export function AppProvider({ children }) {
     [session, counts, refreshCounts, toast, hold, signIn, signOut, setBusiness],
   );
 
+  // While the toast fades out it keeps its last message and colour, then empties.
+  const last = useRef(null);
+  if (toastState) last.current = toastState;
+  const [, cleared] = useState(0);
   const t = toastState;
+  const v = t || last.current;
   return (
     <AppCtx.Provider value={value}>
       {children}
       <div
-        className={`toast ${t ? 'show' : ''} ${t?.kind || ''} ${paused ? 'paused' : ''}`}
+        className={`toast ${t ? 'show' : ''} ${v?.kind || ''} ${paused ? 'paused' : ''}`}
         role="status"
-        aria-live="polite"
+        aria-live={v?.kind === 'error' ? 'off' : 'polite'}
         onMouseEnter={() => hush('pointer')}
         onMouseLeave={() => wake('pointer')}
         onFocus={() => hush('focus')}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) wake('focus'); }}
+        onTransitionEnd={(e) => { if (!t && e.target === e.currentTarget && e.propertyName === 'opacity') { last.current = null; cleared((n) => n + 1); } }}
       >
-        {t && (
+        {v && (
           <>
-            <span className="toast-ic" key={t.id}>
-              {t.kind === 'ok' ? <Check /> : t.kind === 'error' ? <Icon name="alert" /> : <span className="toast-ring" />}
+            <span className="toast-ic" key={v.id}>
+              {v.kind === 'ok' ? <Check /> : v.kind === 'error' ? <Icon name="alert" /> : <span className="toast-ring" />}
             </span>
-            <span className="toast-msg" role={t.kind === 'error' ? 'alert' : undefined}>{t.message}</span>
-            {t.action && (
-              <button className="toast-act" onClick={() => { const fn = t.action.onClick; setToast(null); fn(); }}>{t.action.label}</button>
+            <span className="toast-msg" role={v.kind === 'error' ? 'alert' : undefined}>{v.message}</span>
+            {v.action && (
+              <button className="toast-act" onClick={() => { const fn = v.action.onClick; setToast(null); fn(); }}>{v.action.label}</button>
             )}
-            {t.kind === 'pending' && t.ms && <i className="toast-bar" key={`b${t.id}`} style={{ animationDuration: `${t.ms}ms` }} />}
+            {v.kind === 'pending' && v.ms && <i className="toast-bar" key={`b${v.id}`} style={{ animationDuration: `${v.ms}ms` }} />}
           </>
         )}
       </div>

@@ -25,11 +25,13 @@ export function useLoad(fn, deps = []) {
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Animates a number from where it was to `target` (eased). Jumps straight there if motion is reduced.
-export function useCountUp(target, ms = 800) {
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
-  const from = useRef(prefersReducedMotion() ? target : 0);
+// Shows the number straight away, then rolls to a new value when it changes (eased).
+// Jumps straight there if motion is reduced.
+export function useCountUp(target, ms = 300) {
+  const [value, setValue] = useState(target);
+  const from = useRef(target);
   useEffect(() => {
+    if (from.current === target) return undefined;
     if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
       setValue(target);
       from.current = target;
