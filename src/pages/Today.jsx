@@ -39,8 +39,9 @@ export default function Today() {
         <h2>Needs you</h2>
         {need.length ? (
           <div className="card needs">
-            {need.map((e) => {
-              const [label, cls] = BTN[e.status];
+            {need.map((e, i) => {
+              const [label, base] = BTN[e.status];
+              const cls = i === 0 ? base : 'btn-ghost';
               return (
                 <article className="need" key={e.id}>
                   <Avatar name={e.name} />

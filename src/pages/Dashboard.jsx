@@ -14,12 +14,6 @@ function niceStep(raw) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function greeting(name) {
-  const h = new Date().getHours();
-  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  return name ? `${part}, ${first(name)}` : part;
-}
-
 function PipelineStrip({ d, onPick }) {
   const { you, wait, sent, total } = d.pipeline;
   const parts = [['you', 'Needs you', you], ['wait', 'Waiting on customer', wait], ['sent', 'Quote sent', sent]].filter(([, , v]) => v.value > 0);
@@ -107,10 +101,10 @@ function WeeklyChart({ weekly }) {
   );
 }
 
-function Tile({ icon, label, value, sub, onClick, children }) {
+function Tile({ label, value, sub, onClick, children }) {
   return (
     <button className="card tile" onClick={onClick}>
-      <span className="tile-top"><span className="tile-ic"><Icon name={icon} /></span><span className="l">{label}</span><Icon name="up" className="tile-go" /></span>
+      <span className="tile-top"><span className="l">{label}</span><Icon name="up" className="tile-go" /></span>
       <span className="v"><CountUp value={value} /></span>
       {children}
       <span className="s">{sub}</span>
@@ -122,7 +116,7 @@ const why = (j) => (j.deposit && !j.depositPaidAt ? 'Deposit, not paid yet' : j.
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useApp();
+  const { business } = useApp();
   const { data: d, error, loading, reload } = useLoad(() => api.get('/dashboard'));
   if (!d) return loading ? <DashboardSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
   const need = d.needsYou;
@@ -132,7 +126,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="ph-head">
-        <div><div className="eyebrow">{fLong()}</div><h1>{greeting(user?.name)}</h1><p className="lede">{need.length ? <>You have <b>{plural(need.length, 'thing')}</b> to look at. Leadsmith is chasing the rest.</> : 'Nothing needs you right now. Leadsmith is chasing the rest.'}</p></div>
+        <div><div className="eyebrow">{business?.name || 'Your workshop'}</div><h1>{fLong()}</h1><p className="lede">{need.length ? <>You have <b>{plural(need.length, 'thing')}</b> to look at. Leadsmith is chasing the rest.</> : 'Nothing needs you right now. Leadsmith is chasing the rest.'}</p></div>
         <button className="btn btn-ghost" onClick={() => navigate('/report')}><Icon name="chart" />Weekly report</button>
       </div>
       <div className="bento stagger">
@@ -161,11 +155,11 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <Tile icon="doc" label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} onClick={() => navigate('/quotes')} />
-        <Tile icon="wrench" label="Work booked" value={d.won.value} sub={`${plural(d.won.count, 'job')} won`} onClick={() => navigate('/jobs')}>
+        <Tile label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} onClick={() => navigate('/quotes')} />
+        <Tile label="Work booked" value={d.won.value} sub={`${plural(d.won.count, 'job')} won`} onClick={() => navigate('/jobs')}>
           {thisWeek?.value > 0 && <span className="delta up"><Icon name="up" />{gbp(thisWeek.value)} this week</span>}
         </Tile>
-        <Tile icon="coin" label="Still to collect" value={d.toCollect.value} sub={`From ${plural(d.toCollect.jobs.length, 'job')}`} onClick={() => navigate('/jobs')}>
+        <Tile label="Still to collect" value={d.toCollect.value} sub={`From ${plural(d.toCollect.jobs.length, 'job')}`} onClick={() => navigate('/jobs')}>
           {d.won.value > 0 && (
             <span className="meter" role="img" aria-label={`${paidPct}% of booked work is paid`}>
               <span className="meter-track"><i style={{ width: `${paidPct}%` }} /></span>

@@ -28,7 +28,7 @@ function AuthShell({ children }) {
       <aside className="auth-side">
         <div className="auth-side-in">
           <span className="auth-logo"><Wordmark /></span>
-          <h2>From enquiry to booked job, without the chasing.</h2>
+          <h2>From enquiry to booked job, without the chasing</h2>
           <ul className="auth-points">
             {POINTS.map(([icon, text]) => <li key={icon}><span><Icon name={icon} /></span>{text}</li>)}
           </ul>
@@ -41,7 +41,7 @@ function AuthShell({ children }) {
               </div>
             ))}
           </div>
-          <p className="auth-foot">Built for fabrication and metalwork shops.</p>
+          <p className="auth-foot">Built for fabrication and metalwork shops</p>
         </div>
       </aside>
       <main className="auth-main"><div className="auth-card">{children}</div></main>
