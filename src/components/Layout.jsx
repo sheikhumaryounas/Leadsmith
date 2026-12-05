@@ -5,6 +5,7 @@ import { useApp } from '../lib/app-context.jsx';
 import { useStored, useTheme } from '../lib/hooks.js';
 import { NewEnquiryModal } from './NewEnquiryModal.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
+import { Bell } from './Bell.jsx';
 import { Modal, Switch } from './ui.jsx';
 import { LogoTile, Wordmark } from './Logo.jsx';
 
@@ -175,9 +176,7 @@ export function Layout() {
                 <Icon name="search" /><span>{office ? 'Search or jump to…' : 'Jump to…'}</span><kbd>{MOD} K</kbd>
               </button>
               {office && (
-                <Link className="icon-btn" to="/today" aria-label={need ? `Today, ${need} need you` : 'Today'} title="Needs you">
-                  <Icon name="bell" />{need ? <span className="badge" aria-hidden="true">{need}</span> : null}
-                </Link>
+                <Bell need={need} />
               )}
               <button className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={`${theme === 'dark' ? 'Light' : 'Dark'} mode (T)`}>
                 <ThemeIcon />

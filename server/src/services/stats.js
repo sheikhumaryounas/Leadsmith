@@ -62,6 +62,12 @@ export async function counts(businessId) {
   };
 }
 
+// The bell's list: open enquiries waiting on the business, newest first.
+export async function needsYou(businessId) {
+  const enquiries = await Enquiry.find({ business: businessId, status: { $nin: ['won', 'lost'] } }).sort({ createdAt: -1 });
+  return { needsYou: enquiries.filter((e) => stageOf(e) === 'you').map(enquiryView) };
+}
+
 // One week of activity. offset 0 = last full week, 1 = the week before, and so on.
 export async function weeklyReport(businessId, offset = 0, now = new Date()) {
   const to = new Date(weekStart(now).getTime() - offset * 7 * DAY);
