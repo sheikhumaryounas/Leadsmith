@@ -96,7 +96,7 @@ function WeeklyChart({ weekly }) {
       <details className="tv">
         <summary>Show as table</summary>
         <table><thead><tr><th>Week of</th><th className="r">Work won</th></tr></thead>
-          <tbody>{weekly.map((w) => <tr key={w.weekOf}><td>{fD(w.weekOf)}{w.current ? ' (so far)' : ''}</td><td className="r mono">{gbp(w.value)}</td></tr>)}</tbody>
+          <tbody>{weekly.map((w) => <tr key={w.weekOf}><td className="mono">{fD(w.weekOf)}{w.current ? ' (so far)' : ''}</td><td className="r mono">{gbp(w.value)}</td></tr>)}</tbody>
         </table>
       </details>
     </>
