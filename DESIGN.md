@@ -424,6 +424,11 @@ Solid and quiet. One primary per view.
   - Modal 240ms in, 160ms out. Sheet 320ms in, 200ms out.
   - Page enter 240ms. `.stagger` grids 260ms with 40ms steps. Chart columns 280ms.
 - **Properties:** transform, opacity and colours. Never width, height, top or left. Nothing starts at `scale(0)`; use .97 with opacity 0. Chart columns growing from the baseline are the one exception, because they are data.
+- **State changes on the enquiry and job pages:**
+  - After an action moves an enquiry on, the next action card rises in with `pop-in` (240ms `--ease`). It never plays when the page first opens.
+  - Stepper dots change colour over 200ms `--ease` as a step completes.
+  - The check in a won banner draws itself (300ms, 120ms delay), like the "All caught up" tick.
+  - Inline errors and warnings fade in over 150ms. Toasts keep their own entrance.
 - **Exits** mirror entrances and are faster.
 - **Retargeting:** toasts and toggles use transitions, so a second trigger retargets instead of restarting.
 - **Reduced motion is gentler, not none.** The same keyframe names are redefined as plain fades at the end of `app.css`, and press, lift and nudge transforms are dropped. Only spinners, the shimmer and the toast countdown stop completely.

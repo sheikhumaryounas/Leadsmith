@@ -164,6 +164,10 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 
 /* Enquiry: the action card follows the banner; Mark as lost sits top right on desktop, at the end on phones */
 .act-slot{margin-top:16px}
+/* the next step's card rises in after an action moves the enquiry on (rare per enquiry, so a keyframe is fine) */
+.act-slot.moved{animation:pop-in 240ms var(--ease) backwards}
+/* inline errors and warnings fade in instead of popping (toasts have their own entrance) */
+.err:not(.toast){animation:fade 150ms var(--ease) backwards}
 .act-slot + .pipecard{margin-top:24px}
 .lost-end{display:none}
 /* Phones: the main button of the action card stays in reach above the tab bar while you read */
@@ -352,7 +356,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .switch::after{transition:none}
   @keyframes tip-in{from{opacity:0}to{opacity:1}}
   .ctip{transform:translateX(-50%)}
-  .focus-ok path{animation:none;stroke-dashoffset:0}
+  .focus-ok path,.next.good .ic path{animation:none;stroke-dashoffset:0}
   .savebar{transition-property:opacity}
   @starting-style{.savebar{transform:none}}
 }

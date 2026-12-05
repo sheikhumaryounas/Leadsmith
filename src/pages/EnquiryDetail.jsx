@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, pdfUrl } from '../lib/api.js';
 import { useAction, useDebounced, useLoad } from '../lib/hooks.js';
@@ -327,6 +327,11 @@ export default function EnquiryDetail() {
   };
 
   const e = data?.enquiry;
+  // The status this page opened on. When an action moves the enquiry on, the new action card
+  // rises in (keyed by status, so it remounts); on first load it just appears with the page.
+  const opened = useRef(null);
+  if (e && opened.current?.id !== e.id) opened.current = { id: e.id, status: e.status };
+  const moved = !!e && e.status !== opened.current?.status;
   const sig = useMemo(() => (business.settings.signature || `${first(business.ownerName)}\n${business.name}`), [business]);
   if (!e) return loading ? <DetailSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
 
@@ -362,7 +367,7 @@ export default function EnquiryDetail() {
 
       <NextBanner e={e} />
 
-      <div className="act-slot">
+      <div className={`act-slot ${moved ? 'moved' : ''}`} key={moved ? e.status : 'opened'}>
         {e.status === 'needs_info' && <DraftCard key={e.draft?.text} e={e} act={act} busy={busy} toast={toast} />}
         {e.status === 'waiting' && <WaitingCard key={e.pending.length} e={e} act={act} busy={busy} />}
         {e.status === 'ready' && <PriceCard e={e} act={act} busy={busy} business={business} />}

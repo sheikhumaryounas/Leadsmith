@@ -310,7 +310,7 @@ td.r,th.r{text-align:right}
 .next.good{background:var(--green-tint);border-color:var(--green-line)}
 .next.blue{background:var(--blue-tint);border-color:var(--blue-line)}
 .next .ic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink);flex:none}
-.next.good .ic{color:var(--green-ink)} .next.blue .ic{color:var(--blue-ink)} .next.calm .ic{background:var(--surface-2);color:var(--ink-2)}
+.next.good .ic{color:var(--green-ink)} .next.good .ic path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw 300ms var(--ease) 120ms forwards} .next.blue .ic{color:var(--blue-ink)} .next.calm .ic{background:var(--surface-2);color:var(--ink-2)}
 .next .ic svg{width:18px;height:18px}
 .next .tx{flex:1 1 0;min-width:0}
 .next small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}
@@ -331,7 +331,7 @@ td.r,th.r{text-align:right}
 .stepper{list-style:none;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:16px 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2)}
 .stepper.s4{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:0}
 .step{display:flex;gap:8px;align-items:flex-start;min-width:0}
-.step .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-3);display:grid;place-items:center;font-size:12px;line-height:1;color:var(--ink-2);flex:none;font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;background:var(--surface)}
+.step .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-3);transition:background-color 200ms var(--ease),border-color 200ms var(--ease),color 200ms var(--ease),box-shadow 200ms var(--ease);display:grid;place-items:center;font-size:12px;line-height:1;color:var(--ink-2);flex:none;font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;background:var(--surface)}
 .step.done .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .step .dot svg{width:12px;height:12px}
 .step.cur .dot{background:var(--surface);border:2px solid var(--ink);color:var(--ink);font-weight:600;box-shadow:0 0 0 4px var(--divider)}
