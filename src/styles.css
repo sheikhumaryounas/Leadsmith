@@ -32,7 +32,7 @@
   /* type */
   --display:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:Consolas,"Courier New",ui-monospace,monospace;
+  --mono:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif; /* plain zero: every mono face here (Consolas, Geist Mono) draws a slashed or dotted 0 */
   /* shape + motion */
   --r-sm:8px; --r:10px; --r-card:14px; --r-panel:18px;
   --ease:cubic-bezier(.23,1,.32,1);          /* strong ease-out: enter, exit, press */
