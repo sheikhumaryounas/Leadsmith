@@ -827,9 +827,7 @@ kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--l
   /* text links that go somewhere: the same underline as .link */
   .back:hover,.tv summary:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}
   .back:hover{color:var(--ink)}
-  .auth-alt a:hover{text-decoration-color:currentColor}
-  tbody tr[data-go]:hover .row-link{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ink-3)}
-  .more-list a:hover{background:var(--stripe)}
+  .auth-alt a:hover{text-decoration-color:currentColor}  .more-list a:hover{background:var(--stripe)}
   .weeknav button:not(:disabled):hover{border-color:var(--ink-3);background:var(--surface-2)}
   .choices label:hover{border-color:var(--ink-3);background:var(--surface-2)}
   .search:hover,.money:hover,.field select:hover,.form input:hover,.form textarea:hover,.form select:hover,.fl input:not([readonly]):hover,.fl select:hover,.fl textarea:hover,.inp:hover,.inline-sel:hover,.days input:hover,.kv-input:hover{border-color:var(--ink-3)}
