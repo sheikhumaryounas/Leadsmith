@@ -315,10 +315,12 @@ td.r,th.r{text-align:right}
 .pcc-l{font-size:12px;line-height:1.3;color:var(--ink-2);font-weight:500;max-width:100px}
 .pcc-n{font-family:var(--display);font-size:24px;font-weight:600;line-height:1}
 .pcc-n.hi{color:var(--green-ink)} .pcc-n.mid{color:var(--amber)} .pcc-n.lo{color:var(--red)} .pcc-n.client{color:var(--green-ink);font-family:var(--body);font-size:16px}
+.pc-now .step-count{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em}
+.pc-now .step-count span{font-weight:700;color:var(--ink)}
 .stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:16px 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface-2)}
 .stepper.s4{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:0}
 .step{display:flex;gap:8px;align-items:flex-start;min-width:0}
-.step .dot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink-3);display:grid;place-items:center;font-size:12px;color:var(--ink-2);flex:none;font-family:var(--mono);background:var(--surface)}
+.step .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink-3);display:grid;place-items:center;font-size:12px;line-height:1;color:var(--ink-2);flex:none;font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums;background:var(--surface)}
 .step.done .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .step .dot svg{width:12px;height:12px}
 .step.cur .dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:0 0 0 4px var(--accent-ring)}
@@ -345,7 +347,7 @@ td.r,th.r{text-align:right}
 .dgrid .full{grid-column:1/-1}
 .dcol{display:flex;flex-direction:column;gap:16px}
 .sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.sec-n{width:24px;height:24px;border-radius:7px;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600;flex:none}
+.sec-n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-family:var(--mono);font-size:12px;line-height:1;font-variant-numeric:tabular-nums lining-nums;font-weight:600;flex:none}
 .sec-n.warn{background:var(--accent)}
 .sec-h .meta{margin-left:auto;font-size:12px;color:var(--ink-2)}
 .quote{overflow-wrap:anywhere;margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--line-2);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}

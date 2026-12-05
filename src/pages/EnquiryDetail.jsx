@@ -357,7 +357,7 @@ export default function EnquiryDetail() {
         <div className="pc-top">
           <div>
             <div className="label">Pipeline</div>
-            <div className="pc-now">{live ? <b>Step {RANK[e.status] + 1} of 6</b> : <b>Closed · {e.status === 'won' ? 'Won' : 'Lost'} {fD(e.closedAt)}</b>}</div>
+            <div className="pc-now">{live ? <b className="step-count">Step <span>{RANK[e.status] + 1}</span> of <span>6</span></b> : <b>Closed · {e.status === 'won' ? 'Won' : 'Lost'} {fD(e.closedAt)}</b>}</div>
             <div className="pc-next">Next: <b>{nextShort(e)}</b></div>
           </div>
           {c && <div className="pcc"><span className="pcc-l">Potential client confidence</span><span className={`pcc-n ${c.band}`}>{c.band === 'client' ? 'Client' : c.n}</span></div>}
