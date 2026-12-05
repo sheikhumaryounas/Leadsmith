@@ -42,7 +42,7 @@
 .auth .form input{height:44px}
 .auth .btn{width:100%;min-height:44px;margin-top:4px}
 .auth-alt{margin:16px 0 0;font-size:13px;color:var(--ink-2);text-align:center}
-.auth-alt a{color:var(--accent-deep);font-weight:600}
+.auth-alt a{color:var(--accent-deep);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 .demo-hint{margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--accent-tint);color:var(--accent-deep);font-size:13px}
 .demo-hint code{font-family:var(--mono)}
 
@@ -188,7 +188,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 /* Phones: More tab opens a sheet with the pages the tab bar has no room for */
 .nav .nav-more{display:none;border:1px solid transparent;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .more-list{display:flex;flex-direction:column;margin:-8px 0}
-.more-list a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 4px;border-top:1px solid var(--divider);color:var(--ink);font-weight:500;text-decoration:none}
+.more-list a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 8px;border-top:1px solid var(--divider);color:var(--ink);font-weight:500;text-decoration:none}
 .more-list a:first-child{border-top:0}
 .more-list a > svg:first-child{width:18px;height:18px;color:var(--ink-2)}
 .more-list a .row-go{margin-left:auto;opacity:1;transform:none}

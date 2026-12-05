@@ -810,7 +810,7 @@ kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--l
   .hero .num{font-size:32px}
 }
 /* hover: only on things you can click, only on devices with a mouse */
-.btn,.chip,.seg button,.kcard,.link,.linkbtn,.back,.weeknav button,.choices label,.search,.money,.field select,.form input,.form textarea,.form select,.fl input,.fl select,.fl textarea,.inp,.inline-sel,.days input,.whob b,.pipe-cols a,.attach,.attach button,.rq.miss,.switch,.need,.tv summary,.mails summary,.set-nav button,.area,.kv-input{transition:background-color 150ms var(--ease),border-color 150ms var(--ease),color 150ms var(--ease),box-shadow 150ms var(--ease),transform 120ms var(--ease),filter 150ms var(--ease)}
+.btn,.chip,.seg button,.kcard,.link,.linkbtn,.back,.weeknav button,.choices label,.search,.money,.field select,.form input,.form textarea,.form select,.fl input,.fl select,.fl textarea,.inp,.inline-sel,.days input,.whob b,.pipe-cols a,.attach,.attach button,.rq.miss,.switch,.need,.tv summary,.mails summary,.set-nav button,.area,.kv-input,.more-list a,.auth-alt a{transition:background-color 150ms var(--ease),border-color 150ms var(--ease),color 150ms var(--ease),box-shadow 150ms var(--ease),transform 120ms var(--ease),filter 150ms var(--ease)}
 @media (hover:hover){
   .btn-dark:hover{filter:brightness(1.35)}
   .btn-line:hover{background:var(--ink);color:var(--bg)}
@@ -824,7 +824,12 @@ kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--l
   .draft-h .seg button:not([aria-pressed="true"]):hover{background:var(--side-hi);color:var(--side-ink)}
   .kcard:hover{border-color:var(--ink-3)}
   .link:hover,.linkbtn:hover{color:var(--ink);text-decoration-color:currentColor}
+  /* text links that go somewhere: the same underline as .link */
+  .back:hover,.tv summary:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}
   .back:hover{color:var(--ink)}
+  .auth-alt a:hover{text-decoration-color:currentColor}
+  tbody tr[data-go]:hover .row-link{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ink-3)}
+  .more-list a:hover{background:var(--stripe)}
   .weeknav button:not(:disabled):hover{border-color:var(--ink-3);background:var(--surface-2)}
   .choices label:hover{border-color:var(--ink-3);background:var(--surface-2)}
   .search:hover,.money:hover,.field select:hover,.form input:hover,.form textarea:hover,.form select:hover,.fl input:not([readonly]):hover,.fl select:hover,.fl textarea:hover,.inp:hover,.inline-sel:hover,.days input:hover,.kv-input:hover{border-color:var(--ink-3)}
