@@ -33,7 +33,7 @@ const PATHS = {
   list: ["<path d=\"M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01\"></path>", 2],
   board: ["<rect x=\"3\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"></rect><rect x=\"10\" y=\"4\" width=\"5\" height=\"11\" rx=\"1\"></rect><rect x=\"17\" y=\"4\" width=\"4\" height=\"13\" rx=\"1\"></rect>", 1.7],
   pause: ["<path d=\"M8 5v14M16 5v14\"></path>", 2.4],
-  play: ["<path d=\"M7 5v14l11-7z\"></path>", 2],
+  play: ["<path d=\"M8.5 5v14l11-7z\"></path>", 2],
   copy: ["<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"></rect><path d=\"M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1\"></path>", 1.7],
   dl: ["<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"></path>", 1.8],
   sun: ["<circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"></path>", 1.7],
@@ -48,7 +48,7 @@ export function Icon({ name, className, title }) {
   const [d, w] = PATHS[name] || PATHS.doc;
   return (
     <svg
-      className={className}
+      className={className ? `icon ${className}` : 'icon'}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles.css"
+        ],
+        "createdAt": "2026-12-05T09:51:23.311Z",
+        "reason": "Claude triage: existing design from commit 90672a0, not new in this session. L238-239 is the 3px accent marker on the first cell of a hovered or focused table row (a table, not a rounded box); L356 .quote is a blockquote rule for quoted customer text"
+      }
+    ]
+  }
+}

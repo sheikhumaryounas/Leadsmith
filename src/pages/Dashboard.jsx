@@ -150,7 +150,7 @@ export default function Dashboard() {
           )}
           {need.length > 0 && (
             <div className="focus-acts">
-              <Link className="btn btn-accent" to={`/enquiries/${need[0].id}`}>Start now<Icon name="arrow" /></Link>
+              <Link className="btn btn-accent ic-end" to={`/enquiries/${need[0].id}`}>Start now<Icon name="arrow" /></Link>
             </div>
           )}
         </section>
