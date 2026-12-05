@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useLoad } from '../lib/hooks.js';
-import { gbp, kf, fD, fLong, enqs, plural, first } from '../lib/format.js';
+import { gbp, kf, fD, fLong, fRel, enqs, plural } from '../lib/format.js';
 import { PIPE_COLOURS, todoTitle } from '../lib/status.js';
 import { Icon } from '../lib/icons.jsx';
 import { Avatar, ErrorBox, CountUp, DashboardSkeleton } from '../components/ui.jsx';
@@ -13,14 +13,14 @@ function niceStep(raw) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function PipelineStrip({ d, href }) {
+function PipelineStrip({ d, href, wonThisWeek }) {
   const { you, wait, sent, total } = d.pipeline;
   const parts = [['you', 'Needs you', you], ['wait', 'Waiting on customer', wait], ['sent', 'Quote sent', sent]].filter(([, , v]) => v.value > 0);
   const cols = [
     ['you', 'Needs you', you.value, plural(you.count, 'enquiry', 'enquiries')],
-    ['wait', 'Waiting', wait.value, `${wait.count} with customers`],
-    ['sent', 'Quote sent', sent.value, `${plural(sent.count, 'quote')} out`],
-    ['won', 'Won', d.won.value, `${plural(d.won.count, 'job')} booked`],
+    ['wait', 'Waiting on customer', wait.value, plural(wait.count, 'enquiry', 'enquiries')],
+    ['sent', 'Quote sent', sent.value, plural(sent.count, 'quote')],
+    ['won', 'Won, all time', d.won.value, wonThisWeek > 0 ? `${gbp(wonThisWeek)} this week` : plural(d.won.count, 'job')],
   ];
   return (
     <div className="pipe">
@@ -61,22 +61,18 @@ function WeeklyChart({ weekly }) {
         <div><span className="cs-v">{gbp(total)}</span><span className="cs-l">won in {weekly.length} weeks</span></div>
         {best.value > 0 && best.value < total && <div><span className="cs-v">{gbp(best.value)}</span><span className="cs-l">best week, {fD(best.weekOf)}</span></div>}
       </div>
-      <div className="plot" role="group" aria-label={`Column chart of work won each week for the last 8 weeks.${best.value ? ` Best week ${fD(best.weekOf)}, ${gbp(best.value)}.` : ''}`} onMouseLeave={() => setHover(null)}>
+      {/* Mouse users get a tooltip per column; everyone else gets the summary here and the table below. */}
+      <div className="plot" role="img" aria-label={`Column chart of work won each week for the last 8 weeks: ${gbp(total)} in all.${best.value ? ` Best week ${fD(best.weekOf)}, ${gbp(best.value)}.` : ''} The same figures are in the table below.`} onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => <div key={t} className={`gl ${t ? '' : 'base'}`} style={{ bottom: `${(t / top) * 100}%` }}><span>{kf(t)}</span></div>)}
         <div className="cols">
           {weekly.map((w, i) => {
             const h = (w.value / top) * 100;
             const hi = w === best && w.value > 0;
-            const label = `Week of ${fD(w.weekOf)}${w.current ? ' (so far)' : ''}: ${w.value ? `${gbp(w.value)} won, ${plural(w.jobs, 'job')}` : 'nothing won'}`;
             return (
               <div
                 key={w.weekOf}
                 className={`cbar ${hi ? 'best' : ''} ${w.value ? '' : 'zero'} ${w.current ? 'now' : ''} ${hover === i ? 'on' : ''}`}
-                tabIndex={0}
-                aria-label={label}
                 onMouseEnter={() => show(i)}
-                onFocus={() => show(i)}
-                onBlur={(e) => { if (!e.relatedTarget?.classList.contains('cbar')) setHover(null); }}
               >
                 {hi && hover !== i && <b style={{ bottom: `calc(${h}% + 8px)` }}>{kf(w.value)}</b>}
                 <i style={{ height: `${h}%`, animationDelay: `${Math.min(i, 8) * 30}ms` }} />
@@ -103,17 +99,6 @@ function WeeklyChart({ weekly }) {
   );
 }
 
-function Tile({ label, value, sub, to, children }) {
-  return (
-    <Link className="card tile" to={to}>
-      <span className="tile-top"><span className="l">{label}</span><Icon name="up" className="tile-go" /></span>
-      <span className="v"><CountUp value={value} /></span>
-      {children}
-      <span className="s">{sub}</span>
-    </Link>
-  );
-}
-
 const why = (j) => (j.deposit && !j.depositPaidAt ? 'Deposit, not paid yet' : j.fittedAt ? `Balance, fitted ${fD(j.fittedAt)}` : 'Balance, after fitting');
 
 export default function Dashboard() {
@@ -129,54 +114,26 @@ export default function Dashboard() {
         <h1>{fLong()}</h1>
       </div>
       <div className="bento stagger">
-        <section className="hero b-hero">
-          <div className="hero-tx">
-            <div className="label">Work in the pipeline</div>
-            <div className="num"><CountUp value={d.pipeline.total} /></div>
-            <p>From {enqs(d.pipeline.openCount)} that {d.pipeline.openCount === 1 ? 'is' : 'are'} still open</p>
-            <PipelineStrip d={d} href={(k) => (k === 'won' ? '/jobs' : `/enquiries?filter=${k}`)} />
+        {/* One card answers "what needs me now?": the count, one Start now, and the list itself. */}
+        <section className={`card pad b-need ${need.length ? '' : 'calm'}`} aria-labelledby="need-h">
+          <div className="need-head">
+            {need.length ? (
+              <h2 id="need-h"><span className="need-n">{need.length}</span> {need.length === 1 ? 'thing needs' : 'things need'} you today</h2>
+            ) : (
+              <h2 id="need-h"><span className="focus-ok" aria-hidden="true"><Icon name="check" /></span>All caught up</h2>
+            )}
+            {need.length > 0 && <Link className="btn btn-accent ic-end" to={`/enquiries/${need[0].id}`}>Start now<Icon name="arrow" /></Link>}
           </div>
-        </section>
-
-        <section className={`card focus b-focus ${need.length ? '' : 'calm'}`} aria-labelledby="focus-h">
-          {need.length ? <span className="focus-n" aria-hidden="true">{need.length}</span> : <span className="focus-ok" aria-hidden="true"><Icon name="check" /></span>}
-          <h2 id="focus-h">{need.length ? <><span className="sr-only">{need.length} </span>{need.length === 1 ? 'Thing needs' : 'Things need'} you today</> : 'All caught up'}</h2>
-          <p className="muted">{need.length ? <>Start with <b>{todoTitle(need[0]).replace(/^(\w)/, (m) => m.toLowerCase())}</b>.</> : 'Leadsmith is chasing the rest. New enquiries show up here.'}</p>
-          {need.length > 0 && (
-            <div className="focus-who">
-              <div className="av-stack" aria-hidden="true">{need.slice(0, 4).map((e) => <Avatar key={e.id} name={e.name} size="sm" />)}</div>
-              <span>{need.slice(0, 2).map((e) => first(e.contact || e.name)).join(', ')}{need.length > 2 ? ` and ${need.length - 2} more` : ''}</span>
-            </div>
-          )}
-          {need.length > 0 && (
-            <div className="focus-acts">
-              <Link className="btn btn-accent ic-end" to={`/enquiries/${need[0].id}`}>Start now<Icon name="arrow" /></Link>
-            </div>
-          )}
-        </section>
-
-        <Tile label="Quotes sent" value={d.quotesOut.value} sub={`${plural(d.quotesOut.count, 'customer')} still deciding`} to="/quotes" />
-        <Tile label="Work booked" value={d.won.value} sub={`${plural(d.won.count, 'job')} won`} to="/jobs">
-          {thisWeek?.value > 0 && <span className="delta up"><Icon name="up" />{gbp(thisWeek.value)} this week</span>}
-        </Tile>
-        <Tile label="Still to collect" value={d.toCollect.value} sub={`From ${plural(d.toCollect.jobs.length, 'job')}`} to="/jobs">
-          {d.won.value > 0 && (
-            <span className="meter" role="img" aria-label={`${paidPct}% of booked work is paid`}>
-              <span className="meter-track"><i style={{ width: `${paidPct}%` }} /></span>
-              <span className="meter-l">{paidPct}% of booked work paid</span>
-            </span>
-          )}
-        </Tile>
-
-        <section className="card pad b-need">
-          <div className="ch"><h2>Needs you today</h2><Link className="link" to="/today">Open Today</Link></div>
           {need.length ? (
-            <ul className="todo">
-              {need.map((e) => (
-                <li key={e.id}><Link to={`/enquiries/${e.id}`}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job}</small></span><Icon name="next" className="row-go" /></Link></li>
-              ))}
-            </ul>
-          ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />No replies or quotes waiting on you</div>}
+            <>
+              <ul className="todo">
+                {need.map((e) => (
+                  <li key={e.id}><Link to={`/enquiries/${e.id}`}><Avatar name={e.name} size="sm" /><span><b>{todoTitle(e)}</b><small>{e.job} · {e.status === 'ready' ? 'ready' : 'came in'} {fRel(e.detailsInAt || e.createdAt).replace(/^Today/, 'today').replace(/^Yesterday/, 'yesterday')}</small></span><Icon name="next" className="row-go" /></Link></li>
+                ))}
+              </ul>
+              <div className="need-foot"><Link className="link" to="/today">Open Today</Link></div>
+            </>
+          ) : <p className="muted need-calm">No replies or quotes are waiting on you. Leadsmith is chasing the rest, and new enquiries show up here.</p>}
         </section>
         <section className="card pad b-cash">
           <div className="ch"><h2>Money to collect</h2><span className="faint mono">{plural(d.toCollect.jobs.length, 'job')}</span></div>
@@ -188,9 +145,24 @@ export default function Dashboard() {
                 ))}
               </ul>
               <div className="cash-tot"><span>Total</span><span><CountUp value={d.toCollect.value} /></span></div>
+              {d.won.value > 0 && (
+                <span className="meter" role="img" aria-label={`${paidPct}% of booked work is paid`}>
+                  <span className="meter-track"><i style={{ width: `${paidPct}%` }} /></span>
+                  <span className="meter-l">{paidPct}% of booked work paid</span>
+                </span>
+              )}
             </>
           ) : <div className="clear" style={{ marginTop: 16 }}><Icon name="check" />Everything is paid</div>}
         </section>
+        <section className="hero b-hero">
+          <div className="hero-tx">
+            <div className="label">Open work</div>
+            <div className="num"><CountUp value={d.pipeline.total} /></div>
+            <p>From {enqs(d.pipeline.openCount)} that {d.pipeline.openCount === 1 ? 'is' : 'are'} still open</p>
+            <PipelineStrip d={d} wonThisWeek={thisWeek?.value || 0} href={(k) => (k === 'won' ? '/jobs' : `/enquiries?filter=${k}`)} />
+          </div>
+        </section>
+
         <section className="card pad b-chart">
           <div className="ch"><h2>Work won each week</h2><Link className="link" to="/report">Weekly report</Link></div>
           <WeeklyChart weekly={d.weekly} />

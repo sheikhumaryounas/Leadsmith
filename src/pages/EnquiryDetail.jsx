@@ -22,19 +22,21 @@ function sentMessage(base, out) {
   return base;
 }
 
+const srcFrom = (d) => (d.source === 'message' ? 'From the message' : d.source === 'photo' || d.source === 'you' ? 'Added by you' : `From their reply, ${fD(d.at)}`);
 const srcLabel = (d) => (d.source === 'message' ? 'Message' : d.source === 'photo' ? 'Photo' : d.source === 'you' ? 'You' : `Reply ${fD(d.at)}`);
 const Kv = ({ list }) => (
-  <ul className="kv">{list.map((d) => <li key={d.key}><span className="k">{d.key}</span><span className="v">{d.value}</span><span className="src">{srcLabel(d)}</span></li>)}</ul>
+  // The source chip shows once per run of rows from the same place, not on every row.
+  <ul className="kv">{list.map((d, i) => <li key={d.key}><span className="k">{d.key}</span><span className="v">{d.value}</span>{(i === 0 || srcLabel(list[i - 1]) !== srcLabel(d)) && <span className="src">{srcFrom(d)}</span>}</li>)}</ul>
 );
-const SecH = ({ n, title, meta, warn }) => (
-  <div className="sec-h"><span className={`sec-n ${warn ? 'warn' : ''}`}>{n}</span><h2>{title}</h2>{meta && <span className="meta">{meta}</span>}</div>
+const SecH = ({ title, meta }) => (
+  <div className="sec-h"><h2>{title}</h2>{meta && <span className="meta">{meta}</span>}</div>
 );
 
 function Stepper({ e }) {
   const r = RANK[e.status];
   const done = [e.createdAt, e.createdAt, e.questionsSentAt, e.detailsInAt, e.quote?.sentAt, e.closedAt];
   return (
-    <div className="stepper" aria-label="Pipeline steps">
+    <ol className="stepper" aria-label="Pipeline steps">
       {STEPS.map((name, i) => {
         let cls = '', dot = i + 1, sm = '', label = name;
         if (i < r) { cls = 'done'; dot = <Icon name="check" />; sm = done[i] ? fD(done[i]) : ''; }
@@ -43,38 +45,28 @@ function Stepper({ e }) {
           else if (e.status === 'lost') { cls = 'lost'; dot = '×'; label = 'Lost'; sm = fD(e.closedAt); }
           else { cls = 'cur'; sm = 'Now'; }
         }
-        return <div key={name} className={`step ${cls}`}><span className="dot">{dot}</span><div><b>{label}</b>{sm && <small>{sm}</small>}</div></div>;
+        return <li key={name} className={`step ${cls}`} aria-current={cls === 'cur' ? 'step' : undefined}><span className="dot" aria-hidden="true">{dot}</span><div><b>{label}</b>{sm && <small>{sm}</small>}{cls === 'done' && <span className="sr-only">, done</span>}</div></li>;
       })}
-    </div>
+    </ol>
   );
 }
 
-// Scroll to the action card and move focus there, so keyboard and screen reader users land on it too.
-function goToAction() {
-  const el = document.getElementById('act');
-  if (!el) return;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-  el.focus({ preventScroll: true });
-}
-
-function NextBanner({ e, onAct }) {
+// The banner only says where things stand. Every action sits once, in the card right below it.
+function NextBanner({ e }) {
   const n = who(e);
-  const jump = (label) => <button className="btn btn-accent" onClick={goToAction}>{label}</button>;
   let b;
-  if (e.status === 'needs_info') b = ['', 'alert', 'Your move', `Approve the reply asking ${n} for ${plural(e.pending.length, 'missing detail')}.`, jump('Review reply')];
-  else if (e.status === 'waiting') b = ['calm', 'clock', 'Waiting on customer', `Questions sent ${fRel(e.questionsSentAt)}. Add ${n}’s answers when they reply.`, jump('Add their answers')];
-  else if (e.status === 'ready') b = ['', 'flag', 'Your move', 'Everything is in. Set your price and send the quote.', jump('Set price')];
-  else if (e.status === 'quoted' && e.customerReply?.text && !e.customerReply.answered) b = ['blue', 'reply', `${n} replied · ${fRel(e.customerReply.at)}`, `“${e.customerReply.text}”`, <button className="btn btn-accent" onClick={() => onAct('answer')}>Reply to {n}</button>];
-  else if (e.status === 'quoted') b = ['calm', 'send', 'Following up', e.followUps.paused ? `Check-ins paused on the ${gbp(e.quote.price)} quote.` : e.followUps.nextAt ? `Next check-in goes out ${fW(e.followUps.nextAt)}. Mark it won as soon as ${n} says yes.` : `All check-ins sent. Waiting for ${n}’s decision.`, <button className="btn btn-green" onClick={() => onAct('won')}><Icon name="check" />Mark as won</button>];
-  else if (e.status === 'won') b = ['good', 'check', 'Won', `Booked in for ${gbp(e.quote.price)}.`, e.jobRef && <Link className="btn btn-green" to={`/jobs/${e.jobRef}`}>Open job record</Link>];
-  else b = ['calm', 'x', 'Closed', `Lost: ${e.lostReason}.`, <button className="btn btn-ghost" onClick={() => onAct('reopen')}>Reopen enquiry</button>];
-  const [cls, ic, label, text, btn] = b;
+  if (e.status === 'needs_info') b = ['', 'alert', 'Your move', `Approve the reply asking ${n} for ${plural(e.pending.length, 'missing detail')}.`];
+  else if (e.status === 'waiting') b = ['calm', 'clock', 'Waiting on customer', `Questions sent ${fRel(e.questionsSentAt)}. Add ${n}’s answers when they reply.`];
+  else if (e.status === 'ready') b = ['', 'flag', 'Your move', 'Everything is in. Set your price and send the quote.'];
+  else if (e.status === 'quoted' && e.customerReply?.text && !e.customerReply.answered) b = ['blue', 'reply', `${n} replied · ${fRel(e.customerReply.at)}`, `“${e.customerReply.text}”`];
+  else if (e.status === 'quoted') b = ['calm', 'send', 'Following up', e.followUps.paused ? `Check-ins paused on the ${gbp(e.quote.price)} quote.` : e.followUps.nextAt ? `Next check-in goes out ${fW(e.followUps.nextAt)}. Mark it won as soon as ${n} says yes.` : `All check-ins sent. Waiting for ${n}’s decision.`];
+  else if (e.status === 'won') b = ['good', 'check', 'Won', `Booked in for ${gbp(e.quote.price)}.`];
+  else b = ['calm', 'x', 'Closed', `Lost: ${e.lostReason}.`];
+  const [cls, ic, label, text] = b;
   return (
     <div className={`next ${cls}`}>
       <span className="ic"><Icon name={ic} /></span>
       <div className="tx"><small>{label}</small><strong>{text}</strong></div>
-      {btn}
     </div>
   );
 }
@@ -92,7 +84,7 @@ function DraftCard({ e, act, busy, toast }) {
         <div><h2>Reply to {n}</h2><p>Asks only for what’s missing. Nothing is sent without your OK.</p></div>
         {!editing && (
           <Seg label="Tone" value={e.draft?.edited ? '' : e.draft?.tone} options={[['standard', 'Standard'], ['friendly', 'Friendly'], ['formal', 'Formal']]}
-            onChange={(tone) => act('tone', 'draft', { tone }, 'Tone changed.')} />
+            onChange={(tone) => { if (e.draft?.edited && !window.confirm('Switch tone? This replaces the edits you made to the reply.')) return; act('tone', 'draft', { tone }, 'Tone changed.'); }} />
         )}
       </div>
       <div className="draft-b">
@@ -102,12 +94,12 @@ function DraftCard({ e, act, busy, toast }) {
           ? <textarea className="mail-edit" value={text} onChange={(ev) => setText(ev.target.value)} aria-label="Edit reply" maxLength={5000} autoFocus />
           : <div className="mailbody">{e.draft?.text}</div>}
       </div>
-      <div className="draft-f">
+      <div className="draft-f stick-bar">
         {editing ? (
           <>
             <span className="muted">Editing your reply</span>
             <div className="btnrow">
-              <button className="btn btn-ghost" onClick={() => { setEditing(false); setText(e.draft.text); }}>Cancel</button>
+              <button className="btn btn-ghost" onClick={() => { if (!keepTyped(text !== e.draft.text)()) return; setEditing(false); setText(e.draft.text); }}>Cancel</button>
               <button className="btn btn-accent" disabled={busy === 'save'} aria-busy={busy === 'save'} onClick={async () => { if (await act('save', 'draft', { text }, 'Reply updated.')) setEditing(false); }}><Icon name="check" />Save</button>
             </div>
           </>
@@ -117,7 +109,9 @@ function DraftCard({ e, act, busy, toast }) {
               <button className="btn btn-ghost" onClick={() => { setText(e.draft.text); setEditing(true); }}><Icon name="pencil" />Edit</button>
               <button className="btn btn-ghost" onClick={copy}><Icon name="copy" />Copy</button>
             </div>
-            <button className="btn btn-accent" disabled={busy === 'approve'} aria-busy={busy === 'approve'} onClick={() => act('approve', 'approve', {}, (o) => sentMessage(`Questions sent to ${first(e.name)}.`, o))}><Icon name="send" />Approve and send</button>
+            {e.email
+              ? <button className="btn btn-accent" disabled={busy === 'approve'} aria-busy={busy === 'approve'} onClick={() => act('approve', 'approve', {}, (o) => sentMessage(`Questions sent to ${first(e.name)}.`, o))}><Icon name="send" />Approve and send</button>
+              : <button className="btn btn-accent" disabled={busy === 'approve'} aria-busy={busy === 'approve'} onClick={async () => { await copy(); act('approve', 'approve', {}, `Marked as asked. Send the copied reply to ${first(e.name)} yourself.`); }}><Icon name="copy" />Copy and mark as asked</button>}
           </>
         )}
       </div>
@@ -143,7 +137,7 @@ function WaitingCard({ e, act, busy }) {
             <input id={`ans-${p.key}`} className="kv-input" value={answers[p.key]} maxLength={300} onChange={(ev) => setAnswers({ ...answers, [p.key]: ev.target.value })} />
           </div>
         ))}
-        <div className="actfoot" style={{ marginTop: 4 }}>
+        <div className="actfoot stick-bar mid" style={{ marginTop: 4 }}>
           <button type="button" className="btn btn-ghost" disabled={busy === 'nudge'} aria-busy={busy === 'nudge'} onClick={() => act('nudge', 'nudge', {}, (o) => sentMessage(`Nudge sent to ${first(e.name)}.`, o))}><Icon name="send" />Send a nudge now</button>
           <button className="btn btn-accent" disabled={!filled || busy === 'details'}><Icon name="check" />Save {filled ? plural(filled, 'answer') : 'answers'}</button>
         </div>
@@ -154,9 +148,13 @@ function WaitingCard({ e, act, busy }) {
   );
 }
 
+// The quote line the customer reads: "driveway gates, pair (opening width 3,400 mm, height 1,500 mm)".
+// Drops the ≈ and the customer's own wording in quotes, and leaves the site address out.
+const plainValue = (v) => String(v).replace(/^≈\s*/, '').replace(/\s*\(“[^”]*”\)\s*$/, '').trim();
 function describe(e) {
-  const parts = e.details.filter((d) => d.key !== 'Job').map((d) => `${d.key.toLowerCase()} ${d.value}`);
-  return `${e.job}${parts.length ? `, ${parts.join(', ')}` : ''}`;
+  const parts = e.details.filter((d) => !['Job', 'Location'].includes(d.key)).map((d) => `${d.key.toLowerCase()} ${plainValue(d.value)}`);
+  const job = e.job.charAt(0).toLowerCase() + e.job.slice(1);
+  return parts.length ? `${job} (${parts.join(', ')})` : job;
 }
 
 function PriceCard({ e, act, busy, business }) {
@@ -164,7 +162,10 @@ function PriceCard({ e, act, busy, business }) {
   const [deposit, setDeposit] = useState(business.settings.deposit);
   const [desc, setDesc] = useState(describe(e));
   const [err, setErr] = useState('');
+  const [checked, setChecked] = useState(false);
   const p = toPence(price);
+  // A price far outside similar jobs is usually a typo (a missing or extra zero). Ask once before it goes out.
+  const odd = p >= 100 && e.range?.[1] > 0 && (p > e.range[1] * 2 || p < e.range[0] / 2);
   const s = business.settings;
   const vat = s.vatRegistered ? (s.pricesIncludeVat ? ' including VAT' : ' plus VAT') : '';
   const depLine = deposit === 'None' ? 'Payment is due on fitting.' : `A ${deposit} deposit books you in, with the balance on fitting.`;
@@ -174,6 +175,7 @@ function PriceCard({ e, act, busy, business }) {
       return document.getElementById('price')?.focus();
     }
     setErr('');
+    if (odd && !checked) { setChecked(true); return; }
     act('quote', 'quote', { price: p, deposit, description: desc }, (o) => sentMessage(`${gbp(p)} quote sent to ${first(e.name)}. Check-ins are running.`, o));
   };
   return (
@@ -183,8 +185,9 @@ function PriceCard({ e, act, busy, business }) {
       <div className="price-grid">
         <div className="field">
           <label htmlFor="price">Your price{vat ? `, ${vat.trim()}` : ''}</label>
-          <div className="money"><span>$</span><input id="price" inputMode="decimal" autoComplete="off" placeholder={String(Math.round(e.estimate / 100))} value={price} aria-invalid={err ? true : undefined} aria-describedby={err ? 'price-err' : undefined} onChange={(ev) => { setPrice(ev.target.value.slice(0, 10)); if (err) setErr(''); }} /></div>
+          <div className="money"><span>$</span><input id="price" inputMode="decimal" autoComplete="off" value={price} aria-invalid={err ? true : undefined} aria-describedby={err ? 'price-err' : checked ? 'price-odd' : undefined} onChange={(ev) => { setPrice(ev.target.value.slice(0, 10)); setChecked(false); if (err) setErr(''); }} /></div>
           {err && <div className="err" id="price-err"><Icon name="alert" />{err}</div>}
+          {checked && odd && <div className="err warn" id="price-odd" role="alert"><Icon name="alert" />{gbp(p)} is well outside {gbp(e.range[0])}–{gbp(e.range[1])} for similar jobs. Check the figure, then send again.</div>}
         </div>
         <div className="field">
           <label htmlFor="dep">Deposit to book in</label>
@@ -197,9 +200,14 @@ function PriceCard({ e, act, busy, business }) {
       <div className="sub-label" style={{ marginTop: 18 }}>Quote email</div>
       <div className="mailrow"><span>To</span><span>{e.email ? `${e.name} <${e.email}>` : <em className="muted">No email address saved</em>}</span></div>
       <div className="mailbody">{`Hi ${who(e)},\n\nThanks for sending the details over. The price for ${desc} is ${p ? gbp(p) : '$[your price]'}${vat}. ${depLine}\n\nThe full quotation is attached. Any questions, just reply to this email.`}</div>
-      <div className="sendbar">
+      <div className="sendbar stick-bar">
         <span>The quote PDF is attached. Check-ins go out on day {s.followUpDays.join(', ').replace(/, (\d+)$/, ' and $1')}.</span>
-        <button className="btn btn-accent" disabled={busy === 'quote'} aria-busy={busy === 'quote'} onClick={send}><Icon name="send" />Send quote to {who(e)}</button>
+        <div className="btnrow">
+          {p >= 100
+            ? <a className="btn btn-ghost" href={pdfUrl(`/enquiries/${e.id}/quote.pdf?price=${p}&deposit=${encodeURIComponent(deposit)}&description=${encodeURIComponent(desc)}`)} target="_blank" rel="noreferrer"><Icon name="doc" />Preview PDF</a>
+            : <button className="btn btn-ghost" onClick={() => { setErr('Enter your price to preview the PDF'); document.getElementById('price')?.focus(); }}><Icon name="doc" />Preview PDF</button>}
+          <button className="btn btn-accent" disabled={busy === 'quote'} aria-busy={busy === 'quote'} onClick={send}><Icon name="send" />{checked && odd ? `Yes, send ${gbp(p)}` : e.email ? `Send quote to ${who(e)}` : 'Save quote, send it yourself'}</button>
+        </div>
       </div>
     </section>
   );
@@ -239,8 +247,8 @@ function QuotedCard({ e, act, busy, business, open }) {
       <div className="fu-steps">
         {days.map((d, i) => {
           const at = new Date(new Date(e.quote.sentAt).getTime() + d * 86400000);
-          const cls = i < e.followUps.sent ? 'done' : i === e.followUps.sent && !stopped ? 'next' : '';
-          const st = i < e.followUps.sent ? 'Sent' : cls === 'next' ? 'Up next' : stopped ? 'Stopped' : 'Scheduled';
+          const cls = i < e.followUps.sent ? 'done' : i === e.followUps.sent && !stopped ? 'upnext' : '';
+          const st = i < e.followUps.sent ? 'Sent' : cls === 'upnext' ? 'Up next' : stopped ? 'Stopped' : 'Scheduled';
           return <div key={d} className={`fu-step ${cls}`}><b>Day {d}</b><small>{fW(at)}</small><span>{st}</span></div>;
         })}
       </div>
@@ -323,6 +331,7 @@ export default function EnquiryDetail() {
   if (!e) return loading ? <DetailSkeleton /> : <ErrorBox error={error} onRetry={reload} />;
 
   const live = !['won', 'lost'].includes(e.status);
+  const early = ['needs_info', 'waiting', 'ready'].includes(e.status);
   const msgD = e.details.filter((d) => d.source === 'message');
   const phD = e.details.filter((d) => d.source === 'photo');
   const repD = e.details.filter((d) => d.source === 'reply' || d.source === 'you');
@@ -348,19 +357,43 @@ export default function EnquiryDetail() {
             <span>Came in {fRelIn(e.createdAt)} via {e.channel.toLowerCase()}</span>
           </div>
         </div>
-        {live && <button className="btn btn-ghost" onClick={() => setModal('lost')}>Mark as lost</button>}
+        {early && <button className="btn btn-ghost lost-top" onClick={() => setModal('lost')}>Mark as lost</button>}
       </div>
 
-      <NextBanner e={e} onAct={open} />
+      <NextBanner e={e} />
+
+      <div className="act-slot">
+        {e.status === 'needs_info' && <DraftCard key={e.draft?.text} e={e} act={act} busy={busy} toast={toast} />}
+        {e.status === 'waiting' && <WaitingCard key={e.pending.length} e={e} act={act} busy={busy} />}
+        {e.status === 'ready' && <PriceCard e={e} act={act} busy={busy} business={business} />}
+        {e.status === 'quoted' && <QuotedCard e={e} act={act} busy={busy} business={business} open={open} />}
+        {e.status === 'won' && (
+          <section className="card pad" id="act" tabIndex={-1}>
+            <h2>Job booked</h2>
+            <div className="btnrow" style={{ marginTop: 16 }}>
+              {e.jobRef && <Link className="btn btn-green" to={`/jobs/${e.jobRef}`}>Open job record</Link>}
+              <a className="btn btn-ghost" href={pdfUrl(`/enquiries/${e.id}/quote.pdf`)} target="_blank" rel="noreferrer"><Icon name="doc" />Quote PDF</a>
+            </div>
+          </section>
+        )}
+        {e.status === 'lost' && (
+          <section className="card pad" id="act" tabIndex={-1}>
+            <h2>Why it was lost</h2>
+            <p className="sent">{e.lostReason}</p>
+            {e.customerReply?.text && <p className="muted" style={{ margin: '0 0 18px' }}>{who(e)} wrote: “{e.customerReply.text}”</p>}
+            <button className="btn btn-ghost" onClick={() => open('reopen')}>Reopen enquiry</button>
+          </section>
+        )}
+      </div>
 
       <section className="card pipecard">
         <div className="pc-top">
           <div>
-            <div className="label">Pipeline</div>
+            <div className="label">Progress</div>
             <div className="pc-now">{live ? <b className="step-count">Step <span>{RANK[e.status] + 1}</span> of <span>6</span></b> : <b>Closed · {e.status === 'won' ? 'Won' : 'Lost'} {fD(e.closedAt)}</b>}</div>
-            <div className="pc-next">Next: <b>{nextShort(e)}</b></div>
+            {live && <div className="pc-next">Next: <b>{nextShort(e)}</b></div>}
           </div>
-          {c && <div className="pcc"><span className="pcc-l">Potential client confidence</span><span className={`pcc-n ${c.band}`}>{c.band === 'client' ? 'Client' : c.n}</span></div>}
+          {c && <div className="pcc"><span className="pcc-l">Chance it goes ahead</span><span className={`pcc-n ${c.band}`}>{c.band === 'client' ? 'Client' : <>{c.n}<small>/100</small></>}</span></div>}
         </div>
         <Stepper e={e} />
       </section>
@@ -368,12 +401,12 @@ export default function EnquiryDetail() {
       <div className="dgrid">
         <div className="dcol">
           <section className="card pad" style={{ order: 1 }}>
-            <SecH n={1} title="What they asked for" meta={e.channel} />
+            <SecH title="What they asked for" meta={e.channel} />
             {e.message && <blockquote className="quote">“{e.message}”</blockquote>}
             {msgD.length > 0 && <><div className="sub-label">They told us</div><Kv list={msgD} /></>}
           </section>
           <section className="card pad" style={{ order: 3 }}>
-            <SecH n={3} title="Done so far" meta={plural(e.events.length, 'step')} />
+            <SecH title="Done so far" meta={plural(e.events.length, 'step')} />
             <ol className="ev">
               {e.events.map((x, i) => <li key={i}><span className="dot"><Icon name="check" /></span><div className="t">{x.text}</div><div className="s">{fRel(x.at)}</div></li>)}
               {live && <li className="up"><span className="dot" /><div className="t">Next: {nextShort(e)}</div></li>}
@@ -383,7 +416,7 @@ export default function EnquiryDetail() {
         </div>
         <div className="dcol">
           <section className="card pad" style={{ order: 2 }}>
-            <SecH n={2} title="What we assessed" />
+            <SecH title="What we assessed" />
             {phD.length ? <Kv list={phD} /> : <p className="muted" style={{ margin: 0 }}>No photo to assess yet.</p>}
             <div className="estbox">
               <div><div className="l">Similar jobs</div><div className="big">{gbp(e.range[0])}–{gbp(e.range[1])}</div></div>
@@ -392,39 +425,16 @@ export default function EnquiryDetail() {
             <ul className="kv"><li><span className="k">Workshop time</span><span className="v">{e.effort}</span></li><li><span className="k">Job fit</span><span className="v">{e.fit}</span></li></ul>
           </section>
           <section className="card pad" style={{ order: 4 }}>
-            <SecH n={4} title="Still pending" meta={e.pending.length && live ? plural(e.pending.length, 'item') : ''} warn={e.pending.length > 0 && live} />
+            <SecH title="Still pending" meta={e.pending.length && live ? plural(e.pending.length, 'item') : ''} />
             {e.pending.length > 0 && live ? (
               <>
                 <ul className="pend">{e.pending.map((d) => <li key={d.key}><Icon name="alert" /><div><div className="k">{d.key}</div><div className="q">{d.ask}</div></div></li>)}</ul>
-                <p className="pnote">{e.status === 'needs_info' ? 'Not asked yet. Approve the reply below to send these questions.' : `Asked ${fRelIn(e.questionsSentAt)}. Waiting for ${who(e)}.`}</p>
+                <p className="pnote">{e.status === 'needs_info' ? 'Not asked yet. Approve the reply above to send these questions.' : `Asked ${fRelIn(e.questionsSentAt)}. Waiting for ${who(e)}.`}</p>
               </>
             ) : e.status === 'quoted' ? (
               <ul className="pend calm"><li><Icon name="clock" /><div><div className="k">{who(e)}’s decision</div><div className="q">On the {gbp(e.quote.price)} quote · {nextShort(e)}</div></div></li></ul>
             ) : <div className={`clear ${e.status === 'lost' ? 'muted' : ''}`}><Icon name="check" />{e.status === 'won' ? 'Nothing pending. Job booked.' : e.status === 'lost' ? 'Nothing pending. Enquiry closed.' : 'Nothing missing. Ready to price.'}</div>}
           </section>
-        </div>
-        <div className="full" style={{ order: 5 }}>
-          {e.status === 'needs_info' && <DraftCard key={e.draft?.text} e={e} act={act} busy={busy} toast={toast} />}
-          {e.status === 'waiting' && <WaitingCard key={e.pending.length} e={e} act={act} busy={busy} />}
-          {e.status === 'ready' && <PriceCard e={e} act={act} busy={busy} business={business} />}
-          {e.status === 'quoted' && <QuotedCard e={e} act={act} busy={busy} business={business} open={open} />}
-          {e.status === 'won' && (
-            <section className="card pad" id="act" tabIndex={-1}>
-              <h2>Job booked</h2>
-              <div className="btnrow" style={{ marginTop: 16 }}>
-                {e.jobRef && <Link className="btn btn-green" to={`/jobs/${e.jobRef}`}>Open job record</Link>}
-                <a className="btn btn-ghost" href={pdfUrl(`/enquiries/${e.id}/quote.pdf`)} target="_blank" rel="noreferrer"><Icon name="doc" />Quote PDF</a>
-              </div>
-            </section>
-          )}
-          {e.status === 'lost' && (
-            <section className="card pad" id="act" tabIndex={-1}>
-              <h2>Why it was lost</h2>
-              <p className="sent">{e.lostReason}</p>
-              {e.customerReply?.text && <p className="muted" style={{ margin: '0 0 18px' }}>{who(e)} wrote: “{e.customerReply.text}”</p>}
-              <button className="btn btn-ghost" onClick={() => open('reopen')}>Reopen enquiry</button>
-            </section>
-          )}
         </div>
         <section className="card pad notes full" style={{ order: 6 }}>
           <div className="sec-head" style={{ marginBottom: 10 }}><h2>Private notes</h2><span className="faint" role="status">{noteState}</span></div>
@@ -432,6 +442,7 @@ export default function EnquiryDetail() {
             onChange={(ev) => { setNoteState('Saving…'); saveNote(ev.target.value); }} />
         </section>
       </div>
+      {early && <div className="lost-end"><button className="btn btn-ghost" onClick={() => setModal('lost')}>Mark as lost</button></div>}
 
       {modal === 'lost' && <LostModal e={e} busy={busy === 'lost'} onClose={() => setModal(null)} submit={async (reason) => { setModal(null); await act('lost', 'lost', { reason }, () => ({ message: `${e.name} marked as lost.`, action: { label: 'Undo', onClick: () => act('reopen', 'reopen', {}, 'Undone. The enquiry is open again.') } })); }} />}
       {modal === 'answer' && (

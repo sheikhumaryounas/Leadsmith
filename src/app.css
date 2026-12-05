@@ -96,6 +96,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 .skip:focus{top:16px}
 .err{display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:var(--red);font-weight:500;font-size:13px}
 .err svg{width:16px;height:16px;flex:none;margin-top:2px}
+.err.warn{color:var(--amber-ink)}
 [aria-invalid="true"]{border-color:var(--red)!important}
 [aria-invalid="true"]:focus-visible{outline-color:var(--red)}
 .money:has([aria-invalid="true"]){border-color:var(--red)}
@@ -160,6 +161,34 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .modal-foot .btn{flex:1 1 0}
 }
 .opt{margin-left:6px;font-weight:400;color:var(--ink-3)}
+
+/* Enquiry: the action card follows the banner; Mark as lost sits top right on desktop, at the end on phones */
+.act-slot{margin-top:16px}
+.act-slot + .pipecard{margin-top:24px}
+.lost-end{display:none}
+/* Phones: the main button of the action card stays in reach above the tab bar while you read */
+@media (max-width:860px){
+  .lost-top{display:none}
+  .lost-end{display:flex;justify-content:center;margin-top:24px}
+  .draft{overflow:clip}
+  .stick-bar{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--surface);border-top:1px solid var(--line);margin:16px -24px -24px;padding:12px 24px;border-radius:0 0 var(--r-card) var(--r-card)}
+  .stick-bar.mid{margin-bottom:0;border-radius:0}
+  .draft-f.stick-bar{margin:0;background:var(--surface-2);border-radius:0}
+}
+@media (max-width:560px){
+  .stick-bar{margin-inline:-16px;margin-bottom:-16px;padding-inline:16px}
+  .stick-bar.mid{margin-bottom:0}
+  .draft-f.stick-bar{margin:0}
+}
+
+/* Phones: More tab opens a sheet with the pages the tab bar has no room for */
+.nav .nav-more{display:none;border:1px solid transparent;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.more-list{display:flex;flex-direction:column;margin:-8px 0}
+.more-list a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 4px;border-top:1px solid var(--divider);color:var(--ink);font-weight:500;text-decoration:none}
+.more-list a:first-child{border-top:0}
+.more-list a > svg:first-child{width:18px;height:18px;color:var(--ink-2)}
+.more-list a .row-go{margin-left:auto;opacity:1;transform:none}
+.more-list a[aria-current="page"]{color:var(--ink);font-weight:600}
 .draft-b{padding:4px 24px 0}
 @media (max-width:560px){.draft-b{padding:4px 16px 0}.draft-h,.draft-f{padding-inline:16px}}
 
@@ -232,7 +261,10 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 
 /* ---------- v2: phones and tablets ---------- */
 .tb-add{display:none}
+.nav-btn .t-sm{display:none}
 @media (max-width:860px){
+  .nav-btn .t-lg{display:none}
+  .nav-btn .t-sm{display:inline}
   .app,.app.mini{grid-template-columns:minmax(0,1fr)}
   .side,.app.mini .side{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;align-items:stretch;gap:0;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:40;overflow:visible;border-top:1px solid var(--side-line);transition:none}
   .side-head,.add-btn,.nav-label,.nav-sep,.who,.side-foot{display:none!important}
@@ -241,6 +273,9 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .nav .nav-btn,.app.mini .nav .nav-btn{flex:1 1 0;min-width:0;max-width:96px;min-height:52px;width:auto;margin:0;padding:5px 1px;flex-direction:column;justify-content:center;gap:3px;font-size:11px;border-radius:12px}
   .nav .nav-btn .txt{display:block!important;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .nav .nav-btn[aria-current="page"]{box-shadow:none}
+  .nav .nav-more{display:flex}
+  .nav .nav-more.on{background:var(--side-hi);color:var(--side-ink)}
+  .nav .nav-more.on svg{color:var(--side-ink)}
   .nav .nav-btn[aria-current="page"]::before{left:50%;top:-7px;bottom:auto;width:20px;height:3px;transform:translateX(-50%);border-radius:0 0 3px 3px}
   .nav .count{display:none!important}
   .nav .count.hot{display:grid!important;position:absolute;top:2px;left:calc(50% + 4px);min-width:18px;height:18px;font-size:11px;box-shadow:0 0 0 2px var(--nav-bg)}
@@ -254,10 +289,10 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .crumbs b{font-size:15px;font-weight:600}
   .cmdk{width:36px;padding:0;justify-content:center;border-color:transparent;background:none;box-shadow:none}
   .cmdk span,.cmdk kbd{display:none}
-  .tb-add{display:grid;isolation:isolate;background:none;color:var(--on-accent)}
-  .tb-add::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:10px;background:var(--accent);transition:background-color 150ms var(--ease)}
-@media (hover:hover){  .tb-add:hover{background:none;color:var(--on-accent)}}
-@media (hover:hover){  .tb-add:hover::before{background:var(--accent-hover)}}
+  .tb-add{display:grid;isolation:isolate;background:none;color:var(--side-ink)}
+  .tb-add::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:10px;background:var(--side);transition:background-color 150ms var(--ease)}
+@media (hover:hover){  .tb-add:hover{background:none;color:var(--side-ink)}}
+@media (hover:hover){  .tb-add:hover::before{background:var(--side-hi)}}
   html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .savebar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -310,7 +345,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   @keyframes sheet-out{from{opacity:1}to{opacity:0}}
   @keyframes pop{from{opacity:0}to{opacity:1}}
   @keyframes col-up{from{opacity:0}to{opacity:1}}
-  .btn:active,.kcard:hover,.tile:hover,.tile:hover .tile-go,.row-go,.focus-acts .btn-accent:hover svg{transform:none!important}
+  .btn:active,.kcard:hover,.row-go,.need-head .btn-accent:hover svg{transform:none!important}
   .toast,.theme-ic svg{transition-property:opacity!important}
   .toast{transform:translate(-50%,0)}
   .theme-ic svg{transform:none!important}
@@ -321,3 +356,6 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .savebar{transition-property:opacity}
   @starting-style{.savebar{transform:none}}
 }
+.pcc-n small{font-family:var(--body);font-size:12px;font-weight:500;color:var(--ink-3);margin-left:2px}
+.checks label.soon{color:var(--ink-3)}
+.checks label.soon .pill{margin-left:4px}

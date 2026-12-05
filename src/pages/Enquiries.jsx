@@ -26,7 +26,7 @@ export default function Enquiries() {
         <div><h1>All enquiries</h1><p className="lede"><b>{need}</b> need you · <b>{waiting}</b> waiting on customers · <b>{gbp(out)}</b> in quotes out</p></div>
         <div className="seg" role="group" aria-label="Layout">
           <button aria-pressed={mode === 'list'} onClick={() => setMode('list')}><Icon name="list" />List</button>
-          <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}><Icon name="board" />Pipeline</button>
+          <button aria-pressed={mode === 'board'} onClick={() => setMode('board')}><Icon name="board" />Board</button>
         </div>
       </div>
       <div className="toolbar"><Search value={q} onChange={setQ} /></div>

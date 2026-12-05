@@ -38,6 +38,10 @@ colors:
   red: "#a5402f"
   red-tint: "#f7e4e0"
   note: "#fdf9f0"
+  pipe-you: "#e0662c"
+  pipe-wait: "#9aa1aa"
+  pipe-sent: "#3987e5"
+  pipe-won: "#1fa463"
   bg-dark: "#0f1012"
   surface-dark: "#17181b"
   surface-2-dark: "#1c1d21"
@@ -50,6 +54,12 @@ colors:
   ink-3-dark: "#8f939a"
   accent-deep-dark: "#f4965f"
   accent-tint-dark: "#2a1a11"
+  hero-dark: "#212329"
+  hero-line-dark: "#363940"
+  pipe-you-dark: "#ef7a45"
+  pipe-wait-dark: "#8b929b"
+  pipe-sent-dark: "#4f97ec"
+  pipe-won-dark: "#2bb673"
 typography:
   display:
     fontFamily: "Geist, Inter, system-ui, sans-serif"
@@ -184,7 +194,7 @@ The character is plain-spoken, workmanlike and a little warm. Rejected so far: g
 - Geist throughout, with tabular figures so money and references line up.
 - Soft neutral shadows in light mode; surface steps and hairlines in dark mode.
 - Corners step down from panel (18) to card (14) to control (10).
-- The Dashboard's graphite pipeline card, the "needs you" focus card and the weekly chart carry the colour. Everything else stays quiet.
+- The Dashboard's graphite open-work panel carries the stage colours. Rust marks only the one primary action and the current page. Everything else stays in ink and neutrals.
 
 ## Colors
 
@@ -193,7 +203,7 @@ One warm neutral ramp, one rust accent, toned status colours, and graphite for t
 ### Primary
 - **Cut-Steel Rust** (`accent`): the primary button, the current selection and the one figure that matters on a screen. White on it measures 4.66:1. `accent-hover` is its pressed and hover shade.
 - **Deep Rust** (`accent-deep`): the accent used as text or links. It turns light (`accent-deep-dark`) on dark surfaces.
-- **Rust Wash** (`accent-tint`, `accent-line`): "needs you" surfaces, the focus card and missing-detail chips. The accent ring on focused fields is the accent at 18% (28% in dark).
+- **Rust Wash** (`accent-tint`, `accent-line`): the "Needs you" status pill and text selection only. The accent ring on focused fields is the accent at 18% (28% in dark).
 - **Anvil Orange** (`brand`): the anvil in the logo only. Never used for UI.
 
 ### Neutral
@@ -203,15 +213,17 @@ One warm neutral ramp, one rust accent, toned status colours, and graphite for t
 - **Pencil Lines** (`divider`, `line`, `line-2`): rows inside a card, card borders, and stronger dividers.
 - **Field Edge** (`field-line`): input borders, 3:1 on the surface.
 - **Graphite Ink** (`ink`, `ink-2`, `ink-3`): primary, secondary and muted text. `on-ink` is text on an ink fill (selected chip, keycap).
-- **Shop Graphite** (`nav-bg`, `side`, `side-hi`, `side-line`): the sidebar, hero card, modal bar, draft header, toasts, tooltips and the save bar. These stay graphite in both themes. Text on them uses `side-ink`, `side-ink-2` and `side-ink-3`.
-- **Bare Steel** (`steel`): the single chart series and neutral pipeline marks.
+- **Shop Graphite** (`nav-bg`, `side`, `side-hi`, `side-line`): the sidebar, the phone add button, modal bar, draft header, toasts, tooltips and the save bar. These stay graphite in both themes. Text on them uses `side-ink`, `side-ink-2` and `side-ink-3`.
+- **Hero Graphite** (`hero`, `hero-line`): the open-work panel. It equals `side` in light mode and steps up to `#212329` in dark, so the panel stays distinct from dark cards.
+- **Bare Steel** (`steel`): the single chart series. The best week is drawn in ink, not rust.
+- **Stage colours** (`pipe-you`, `pipe-wait`, `pipe-sent`, `pipe-won`): the open-work bar, its column keys and the board column dots. Each has a dark-theme value. `PIPE_COLOURS` in `src/lib/status.js` points at these tokens.
 
 ### Status
 - **Won Green** (`green`, `green-tint`), **Sent Blue** (`blue`, `blue-tint`), **Due Amber** (`amber`, `amber-tint`) and **Lost Red** (`red`, `red-tint`) mark won, sent, due and lost or error. Each has a deeper `-ink` text shade in `:root`.
 - **Note Paper** (`note`): the background of notes fields.
 
 ### Named Rules
-**The One Rust Rule.** The accent appears once or twice per screen: one primary button, the current nav item and one key figure. In a list of actions, only the first row's button is accent and the rest are ghost.
+**The One Rust Rule.** The accent appears on one primary button per view and on the current nav item. Links, avatars, counts, badges, the stepper, chart highlights and the sidebar Add button are ink or graphite. In a list of actions, only the first row's button is accent and the rest are ghost.
 
 **The Status Is a Fact Rule.** A pill is green because the job is won. Status colours never decorate, and colour never carries meaning alone: pills have words, confidence chips have a number, and charts have a table.
 
@@ -227,8 +239,8 @@ One warm neutral ramp, one rust accent, toned status colours, and graphite for t
 
 ### Hierarchy
 - **Display** (600, 26 to 34px, 1.12, -0.035em): page titles (`h1`).
-- **Figure** (500, 14 to 60px, -0.025 to -0.03em on large sizes, tabular): money and big counts. The hero figure is 40 to 60px, focus card 56px, stat tiles 26 to 30px.
-- **Title** (600, 16px, -0.015em; 18px in the focus card): section and card titles (`h2`).
+- **Figure** (500, 14 to 60px, -0.025 to -0.03em on large sizes, tabular): money and big counts. The hero figure is 40 to 60px, and the needs-you count beside its heading is 32px.
+- **Title** (600, 16px, -0.015em; 18px in the needs-you heading): section and card titles (`h2`).
 - **Body** (400 and 500, 14px, 1.5): body text, table cells and nav.
 - **Label** (400 to 500, 12 to 13px): labels, meta, captions and table headers.
 - **Reference** (500, 11 to 13px, tabular and lining figures): job, quote and invoice numbers (`J-0088`, `Q0142`, `INV-0088`), keycaps, chart axis labels and small counts.
@@ -252,11 +264,12 @@ One warm neutral ramp, one rust accent, toned status colours, and graphite for t
   - Cards: 20 to 24px padding (16px on phones), 16px between cards.
   - Page sections: 28 to 40px apart.
   - Icon to label: 8px (12px in sidebar nav).
-- **Dashboard bento:** a 12-column grid.
-  - Row 1: hero (8) and focus card (4).
-  - Row 2: three stat tiles (4 each).
-  - Row 3: needs-you list (7) and money to collect (5).
-  - Row 4: the weekly chart (12).
+- **Dashboard bento:** a 12-column grid. The work leads, the totals follow.
+  - Row 1: needs you (8) and money to collect (4).
+  - Row 2: the open-work panel (12).
+  - Row 3: the weekly chart (12).
+  - No stat tiles: every total already lives in the panel or the money card.
+- **Enquiry page:** header, status banner, then the action card, then the progress card and the context grid. Mark as lost sits in the header only while the enquiry is early (needs your OK, waiting, ready to price), and otherwise at the foot of the page.
 - **Sidebar nav:** rows are 36px tall with 2px between them. Group labels sit 20px above and 8px below their items.
 
 ### Responsive
@@ -265,7 +278,7 @@ One warm neutral ramp, one rust accent, toned status colours, and graphite for t
 |---|---|
 | > 1100 | Sidebar and the full bento |
 | 861 to 1100 | Bento pairs stack; detail grids drop to one column under 1000 |
-| ≤ 860 | Sidebar becomes a bottom tab bar of the five main pages; compact top bar with an accent add button; stat tiles two-up, then stacked |
+| ≤ 860 | Sidebar becomes a bottom tab bar: Home, Today, Enquiries, Quotes, Jobs and More (Follow-ups, Weekly report and Settings in a sheet). Tabs use short labels. Compact top bar with a graphite add button. The action bar of the reply, answers and quote cards sticks above the tab bar |
 | ≤ 560 | One column, 16px card padding, tables reflow into stacked rows, modals open as bottom sheets |
 
 No horizontal page scroll from 360px up. Boards scroll sideways inside their own wrapper. Text is never below 11px (tab bar labels), and 12px elsewhere. Touch targets are at least 44×44 under `pointer: coarse`.
@@ -277,7 +290,7 @@ A hybrid. In light mode, soft neutral shadows lift surfaces off the clean-sheet 
 ### Shadow Vocabulary
 - **Control** (`--shadow-xs`): buttons, chips, inputs and search.
 - **Card** (`--shadow-sm`): cards, table wrappers and the selected segment.
-- **Lifted** (`--shadow-md`): hovered tiles and board cards, graphite panels, tooltips and the save bar.
+- **Lifted** (`--shadow-md`): hovered board cards, the quote card, graphite panels, tooltips and the save bar.
 - **Floating** (`--shadow-lg`): modals, the command palette and toasts.
 
 ### Named Rules
@@ -295,7 +308,7 @@ Gently rounded, stepping down as surfaces nest.
 | Small button, menu row | 8px |
 | Button, input, segmented control, row | 10px |
 | Card, table wrapper | 14px |
-| Hero, focus card, modal, palette, settings card, draft | 18px |
+| Hero, modal, palette, settings card, draft | 18px |
 | Status pill, filter chip, avatar | full |
 
 ### Named Rules
@@ -315,7 +328,8 @@ Solid and quiet. One primary per view.
 ### Chips and Pills
 - **Filter chip:** fully round, 36px tall, white with a hairline, and a count bubble in reference type. Selected is an ink fill with on-ink text.
 - **Status pill:** one per row, words plus colour, 12px and 500 weight. Shows a small icon or dot when it helps.
-- **Confidence chip:** a number only, coloured by band (green, amber, red).
+- **Chance chip:** "Chance it goes ahead", a number out of 100 coloured by band (green, amber, red). The enquiry page shows it as `82/100`.
+- **Coming soon:** one pattern for anything not built: a `p-stopped` pill reading "Coming soon", with the control disabled.
 
 ### Cards / Containers
 - **Corner Style:** 14px (`rounded.card`); panels are 18px.
@@ -333,14 +347,14 @@ Solid and quiet. One primary per view.
 
 ### Navigation
 - **Sidebar:**
-  - Content: brand row, the accent "Add enquiry" button with an `N` keycap, grouped nav, then Weekly report, Settings and the user at the bottom.
+  - Content: brand row, the graphite "Add enquiry" button with an `N` keycap, grouped nav, then Weekly report, Settings and the user at the bottom.
   - Items: 14px, 500 weight, `side-ink-2`. Hover moves to `side-hi`.
   - Current item: `side-hi` surface, a hairline ring over a transparent border (so high-contrast mode keeps an edge), and a 3px rust bar on the left.
 - **Top bar:**
   - Surface: glass (78% off-white with backdrop blur).
   - Left: business name › page title.
   - Right: the Ctrl+K search button, the bell (badge = things that need you) and the theme toggle.
-- **Phones (≤ 860):** a graphite bottom tab bar. The current tab's rust bar sits on its top edge.
+- **Phones (≤ 860):** a graphite bottom tab bar of six tabs, the last being More. The current tab's rust bar sits on its top edge.
 - **Command palette (Ctrl+K or `/`):** a combobox with a listbox. No open animation.
 
 ### Tables and Boards
@@ -361,9 +375,16 @@ Solid and quiet. One primary per view.
 - **Never:** redraw it in a live font or recolour the anvil.
 
 ### Signature: Dashboard
-- **Hero (8 columns):** a graphite panel with the big pipeline figure and the stacked pipeline bar with its four columns.
-- **Focus card:** rust-washed, with the count as a big figure, the first task, stacked avatars and one Start now button. When nothing needs the owner, it turns neutral with a green check tile.
-- **Weekly chart:** one steel series on a dashed grid with 4px rounded tops. The best week is rust with a direct label, and the current week is hatched. Each column has a graphite tooltip, and the chart offers "Show as table".
+- **Needs you (8 columns):** a white card. The heading carries the count ("5 things need you today") with the one Start now button beside it, then the list. Each row shows the task, the job and when it came in. When nothing needs the owner, the heading reads "All caught up" with a green check.
+- **Open work (12 columns):** a graphite panel with the big open-work figure and the stacked stage bar with four columns: Needs you, Waiting on customer, Quote sent, and Won, all time (with this week's figure underneath).
+- **Money to collect (4 columns):** jobs with money due, the total, and a meter of how much booked work is paid.
+- **Weekly chart:** one steel series on a dashed grid with 4px rounded tops. The best week is ink with a direct label, and the current week is hatched. Mouse users get a graphite tooltip per column. The plot is one labelled image for assistive tech, and "Show as table" holds the figures.
+
+### Signature: Enquiry
+- **Status banner:** a neutral card saying where things stand. It carries no buttons; every action sits once, in the card below it.
+- **Progress card:** the stepper is an ordered list, with `aria-current="step"` on the current step drawn as an ink ring.
+- **Context cards:** plain headings with no number badges. A fact's source chip ("From the message", "Added by you", "From their reply") shows once per run of rows from the same source.
+- **Quote card:** an empty price field, "Use $2,950, typical for this job", Preview PDF next to Send, and one extra confirm when the price is under half or over twice the range for similar jobs.
 
 ## Do's and Don'ts
 
@@ -409,14 +430,17 @@ Solid and quiet. One primary per view.
 
 ## Behaviour
 
-- **Links and buttons:** going somewhere is a link, doing something is a button. Table rows, board cards, dashboard tiles and the bell are real links.
+- **Links and buttons:** going somewhere is a link, doing something is a button. Table rows, board cards, dashboard rows and the bell are real links.
 - **URLs:** filters live in the URL (Enquiries and Today `?filter=`, Jobs `?show=`, Weekly report `?ago=`).
-- **Nothing irreversible happens in one click.** Emails, Mark as won and the job payment and fitting steps wait 5 seconds with an Undo. A new form address and removing a teammate ask first, with focus on the safe choice. Modals holding typed text ask before discarding it.
+- **Nothing irreversible happens in one click.** Emails, Mark as won and the job payment and fitting steps wait 5 seconds with an Undo. A new form address and removing a teammate ask first, with focus on the safe choice. Modals holding typed text ask before discarding it, and so does Cancel on an edited reply. Switching tone on an edited reply asks first, because it replaces the edits.
 - **Unsaved changes:** leaving Settings with unsaved changes asks first. Autosave sends a waiting save when the page closes.
 - **Back:** returns where you came from, with filters intact.
 - **Focus:** a button that scrolls to a card also moves focus to it. Focus is never hidden behind the sticky bars.
 - **Toasts:** they report things that finished, never validation errors. They pause while hovered or focused.
 - **Dialogs:** they trap Tab, close with Esc and return focus. On phones they open as bottom sheets.
+- **Shortcuts:** single-key shortcuts can be switched off in the Keyboard shortcuts dialog (WCAG 2.1.4). Ctrl/⌘ K always works.
+- **Errors:** load errors are plain ("Leadsmith can't reach the server…"), with the detail in the console. A failed reload keeps the last good data on screen.
+- **No email address:** the reply button reads "Copy and mark as asked" and the quote button "Save quote, send it yourself".
 
 ## Copy
 

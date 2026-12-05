@@ -19,7 +19,7 @@ export const StagePill = ({ stage }) => {
 export function Confidence({ c }) {
   if (!c) return <span className="cf none" title="Lost">—</span>;
   if (c.band === 'client') return <span className="cf client"><Icon name="check" />Client</span>;
-  return <span className={`cf ${c.band}`} title="How likely this is to become a paying customer">{c.n}</span>;
+  return <span className={`cf ${c.band}`} title={`Chance it goes ahead: ${c.n} out of 100`}>{c.n}</span>;
 }
 
 // Keeps Tab inside a dialog: from the last stop back to the first, and the other way with Shift.
@@ -101,9 +101,9 @@ export function Loading({ label = 'Loading…' }) {
 
 export function ErrorBox({ error, onRetry }) {
   return (
-    <div className="card empty">
-      <b>That didn’t load</b>
-      {error?.message}
+    <div className="card empty" role="alert">
+      <b>{error?.status === 404 ? 'This isn’t here any more' : 'That didn’t load'}</b>
+      {error?.status === 404 ? 'It may have been deleted, or the link is wrong.' : error?.message || 'Try again in a moment.'}
       {onRetry && <div style={{ marginTop: 14 }}><button className="btn btn-ghost" onClick={onRetry}>Try again</button></div>}
     </div>
   );
@@ -175,11 +175,9 @@ export function DashboardSkeleton() {
     <Busy>
       <HeadSk />
       <div className="bento">
-        <div className="hero b-hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={56} r={8} style={{ marginTop: 16 }} /><Sk dark w={220} h={13} style={{ marginTop: 16 }} /><Sk dark w="min(640px,100%)" h={10} r={5} style={{ marginTop: 28 }} /><Sk dark w="min(640px,100%)" h={52} r={6} style={{ marginTop: 16 }} /></div>
-        <div className="card focus calm b-focus"><Sk w={60} h={56} r={8} /><Sk w="70%" h={18} style={{ marginTop: 16 }} /><Sk w="90%" h={13} style={{ marginTop: 8 }} /><Sk w={140} h={38} r={10} style={{ marginTop: 'auto' }} /></div>
-        {[0, 1, 2].map((i) => <div className="card tile" key={i}><Sk w={120} h={30} r={8} /><Sk w={130} h={30} style={{ marginTop: 8 }} /><Sk w={140} h={12} style={{ marginTop: 8 }} /></div>)}
-        <div className="card pad b-need">{[0, 1, 2, 3].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="60%" h={13} /><Sk w="30%" h={11} style={{ marginTop: 7 }} /></div></div>)}</div>
+        <div className="card pad b-need"><div className="need-head"><Sk w={260} h={22} /><Sk w={130} h={38} r={10} /></div>{[0, 1, 2, 3].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="60%" h={13} /><Sk w="30%" h={11} style={{ marginTop: 7 }} /></div></div>)}</div>
         <div className="card pad b-cash">{[0, 1, 2].map((i) => <div className="sk-line" key={i}><Sk w={32} h={32} r={16} /><div style={{ flex: 1 }}><Sk w="50%" h={13} /></div><Sk w={60} h={13} /></div>)}</div>
+        <div className="hero b-hero"><Sk dark w={150} h={13} /><Sk dark w={260} h={56} r={8} style={{ marginTop: 16 }} /><Sk dark w={220} h={13} style={{ marginTop: 16 }} /><Sk dark w="100%" h={10} r={5} style={{ marginTop: 28 }} /><Sk dark w="100%" h={52} r={6} style={{ marginTop: 16 }} /></div>
         <div className="card pad b-chart"><Sk w={180} h={16} /><div className="sk-bars">{[30, 55, 38, 18, 44, 6, 86, 6].map((h, i) => <Sk key={i} w={28} h={`${h}%`} r={4} />)}</div></div>
       </div>
     </Busy>

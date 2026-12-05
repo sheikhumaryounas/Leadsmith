@@ -28,7 +28,7 @@ export function Quotes() {
       </div>
       <div className="tbl-wrap">
         <table className="rtable has-av">
-          <thead><tr><th>Customer</th><th>Quote</th><th className="r">Value</th><th>Status</th><th>Follow-ups</th><th>Confidence</th><th /></tr></thead>
+          <thead><tr><th>Customer</th><th>Quote</th><th className="r">Value</th><th>Status</th><th>Follow-ups</th><th title="Chance it goes ahead, out of 100">Chance</th><th /></tr></thead>
           <tbody>
             {rows.map((e) => (
               <tr key={e.id} data-go>
@@ -75,16 +75,18 @@ export function FollowUps() {
       </div>
       <div className="card">
         {rows.length ? rows.map((e) => {
+          // One Rust Rule: only the first unanswered reply gets the accent button.
+          const firstReply = rows.find((r) => r.customerReply?.text && !r.customerReply.answered);
           const stopped = e.customerReply?.text || e.followUps.paused;
           return (
             <div className="furow" key={e.id}>
               <Link className="whob" to={`/enquiries/${e.id}`}><b>{e.name}</b><span>{e.job} · {gbp(e.quote.price)} · quoted {fD(e.quote.sentAt)}</span></Link>
               <div className="dots" aria-label="Follow-up progress">
-                {days.map((d, i) => <span key={d} className={`d ${i < e.followUps.sent ? 'done' : i === e.followUps.sent && !stopped ? 'next' : ''}`}><i />Day {d}</span>)}
+                {days.map((d, i) => <span key={d} className={`d ${i < e.followUps.sent ? 'done' : i === e.followUps.sent && !stopped ? 'upnext' : ''}`}><i />Day {d}</span>)}
               </div>
               <Confidence c={e.confidence} />
               <div className="btnrow">
-                {e.customerReply?.text && !e.customerReply.answered && <Link className="btn btn-accent btn-sm" to={`/enquiries/${e.id}`}>Read reply</Link>}
+                {e.customerReply?.text && !e.customerReply.answered && <Link className={`btn btn-sm ${e === firstReply ? 'btn-accent' : 'btn-ghost'}`} to={`/enquiries/${e.id}`}>Read reply</Link>}
                 {e.followUps.sent < days.length && !e.customerReply?.text && (
                   <button className="btn btn-ghost btn-sm" disabled={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} aria-busy={busy === `${e.id}followups/${e.followUps.paused ? 'resume' : 'pause'}`} onClick={() => { const was = e.followUps.paused; act(e, `followups/${was ? 'resume' : 'pause'}`, () => ({ message: was ? `Check-ins resumed for ${who(e)}.` : `Check-ins paused for ${who(e)}.`, action: { label: 'Undo', onClick: () => act({ ...e, followUps: { ...e.followUps, paused: !was } }, `followups/${was ? 'pause' : 'resume'}`, 'Undone.') } })); }}>
                     <Icon name={e.followUps.paused ? 'play' : 'pause'} />{e.followUps.paused ? 'Resume' : 'Pause'}

@@ -309,15 +309,15 @@ export default function Settings() {
             </div>
           </Card>
 
-          <Card id="notifications" title="Notifications" desc="What Leadsmith tells you, and when. Alerts are sent once a mail server is set up.">
+          <Card id="notifications" title="Notifications" desc="Alert emails aren’t built yet. Your choices are saved now and used once they are.">
             <Row title="A customer replies" sub="Straight away, so you can answer while they are keen."><Switch on={s.notify.customerReplies} label="Customer replies" onChange={(v) => setIn('notify', 'customerReplies', v)} /></Row>
             <Row title="A job is won or a deposit is paid" sub="So you can book the fitting."><Switch on={s.notify.jobWon} label="Job won" onChange={(v) => setIn('notify', 'jobWon', v)} /></Row>
             <Row title="Morning summary" sub="Every weekday at 7am: what needs you today."><Switch on={s.notify.morningSummary} label="Morning summary" onChange={(v) => setIn('notify', 'morningSummary', v)} /></Row>
             <Row title="Weekly report" sub="Mondays at 7am: enquiries, quotes and work won."><Switch on={s.notify.weeklyReport} label="Weekly report" onChange={(v) => setIn('notify', 'weeklyReport', v)} /></Row>
-            <Row title="Send alerts by" sub="Pick one or both.">
+            <Row title="Send alerts by" sub="Email for now. Text messages are on the way.">
               <div className="checks">
                 <label><input type="checkbox" checked={s.notify.byEmail} onChange={(e) => setIn('notify', 'byEmail', e.target.checked)} />Email</label>
-                <label><input type="checkbox" checked={s.notify.bySms} onChange={(e) => setIn('notify', 'bySms', e.target.checked)} />Text message</label>
+                <label className="soon"><input type="checkbox" checked={false} disabled />Text message <span className="pill p-stopped">Coming soon</span></label>
               </div>
             </Row>
           </Card>

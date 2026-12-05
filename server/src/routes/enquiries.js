@@ -108,8 +108,15 @@ r.post('/:id/lost', ah(async (req, res) => {
 
 r.post('/:id/reopen', ah(async (req, res) => send(res, await svc.reopen(await load(req), req.business))));
 
+// ?price= (in cents), &deposit=, &description= preview a quote that has not gone out yet. Nothing is saved.
+const previewQ = z.object({ price: z.coerce.number().int().min(100).max(100000000), deposit: s(10).optional(), description: s(500).optional() });
+
 r.get('/:id/quote.pdf', ah(async (req, res) => {
   const e = await load(req);
+  if (!e.quote?.sentAt && req.query.price) {
+    const q = previewQ.parse(req.query);
+    e.quote = { price: q.price, deposit: q.deposit || req.business.settings.deposit, description: q.description || '' };
+  }
   const pdf = await quotePdf(req.business, e);
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Quotation-${e.quote?.ref || 'draft'}.pdf"` });
   res.send(pdf);

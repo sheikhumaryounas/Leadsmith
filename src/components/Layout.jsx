@@ -5,11 +5,11 @@ import { useApp } from '../lib/app-context.jsx';
 import { useStored, useTheme } from '../lib/hooks.js';
 import { NewEnquiryModal } from './NewEnquiryModal.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
-import { Modal } from './ui.jsx';
+import { Modal, Switch } from './ui.jsx';
 import { LogoTile, Wordmark } from './Logo.jsx';
 
 const NAV = [
-  ['Work', [['/', 'Dashboard', 'grid', null, true], ['/today', 'Today', 'cal', 'needsYou'], ['/enquiries', 'All enquiries', 'inbox', 'enquiries']]],
+  ['Work', [['/', 'Dashboard', 'grid', null, true, 'Home'], ['/today', 'Today', 'cal', 'needsYou'], ['/enquiries', 'All enquiries', 'inbox', 'enquiries', false, 'Enquiries']]],
   ['Money', [['/quotes', 'Quotes', 'doc', 'quotes'], ['/jobs', 'Jobs', 'wrench', 'jobsOpen']]],
 ];
 const WORKSHOP_NAV = [['Workshop', [['/jobs', 'Jobs', 'wrench', null]]]];
@@ -25,6 +25,8 @@ const PAGES = [
   { to: '/report', label: 'Weekly report', icon: 'chart', key: '6' },
   { to: '/settings', label: 'Settings', icon: 'sliders', key: ',' },
 ];
+// Phones: pages the bottom tab bar has no room for.
+const MORE = [['/follow-ups', 'Follow-ups', 'clock'], ['/report', 'Weekly report', 'chart'], ['/settings', 'Settings', 'sliders']];
 const TITLES = [[/^\/$/, 'Dashboard'], [/^\/today/, 'Today'], [/^\/enquiries\/./, 'Enquiry'], [/^\/enquiries/, 'All enquiries'], [/^\/quotes/, 'Quotes'], [/^\/follow-ups/, 'Follow-ups'], [/^\/jobs\/./, 'Job'], [/^\/jobs/, 'Jobs'], [/^\/report/, 'Weekly report'], [/^\/settings/, 'Settings']];
 const BACK = { Dashboard: 'Dashboard', Today: 'Today', 'All enquiries': 'all enquiries', Quotes: 'quotes', 'Follow-ups': 'follow-ups', Jobs: 'jobs', 'Weekly report': 'the weekly report', Settings: 'Settings', Job: 'the job', Enquiry: 'the enquiry' };
 
@@ -43,11 +45,12 @@ export function Back({ to, label }) {
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
 const MOD = isMac ? '⌘' : 'Ctrl';
 
-function NavItem({ to, label, icon, count, hot, end }) {
+// short: the label the phone tab bar shows, where six tabs share 390px.
+function NavItem({ to, label, short, icon, count, hot, end }) {
   return (
     <NavLink to={to} end={end} className="nav-btn" title={label} aria-label={hot && count ? `${label}, ${count} need you` : label}>
       <Icon name={icon} />
-      <span className="txt">{label}</span>
+      <span className="txt">{short ? <><span className="t-lg">{label}</span><span className="t-sm">{short}</span></> : label}</span>
       {count ? <span className={`count ${hot ? 'hot' : ''}`}>{count}</span> : null}
       {hot && count ? <span className="dot" /> : null}
     </NavLink>
@@ -64,6 +67,9 @@ export function Layout() {
   const [adding, setAdding] = useState(false);
   const [keys, setKeys] = useState(false);
   const [cmd, setCmd] = useState(false);
+  const [more, setMore] = useState(false);
+  // WCAG 2.1.4: single-key shortcuts can be turned off (Ctrl/⌘ K always works).
+  const [single, setSingle] = useStored('leadsmith-single-keys', true);
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,6 +93,7 @@ export function Layout() {
     }
     const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
     if (typing || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.modal')) return;
+    if (!single) return;
     if (e.key === '[') setMini(!mini);
     else if (e.key === '?') setKeys(true);
     else if (e.key === 't' || e.key === 'T') toggle();
@@ -95,7 +102,7 @@ export function Layout() {
     else if (ROUTES[e.key]) go(ROUTES[e.key]);
     else if (e.key === ',') go('/settings');
     else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); setAdding(true); }
-  }, [mini, setMini, go, office, toggle]);
+  }, [mini, setMini, go, office, toggle, single]);
   useEffect(() => {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -135,11 +142,16 @@ export function Layout() {
             <div key={group} className="nav-group">
               <div className="nav-label">{group}</div>
               <div className="nav-sep" role="separator" />
-              {items.map(([to, label, icon, key, end]) => (
-                <NavItem key={to} to={to} label={label} icon={icon} end={end} count={key ? counts?.[key] : 0} hot={hot[key]} />
+              {items.map(([to, label, icon, key, end, short]) => (
+                <NavItem key={to} to={to} label={label} short={short} icon={icon} end={end} count={key ? counts?.[key] : 0} hot={hot[key]} />
               ))}
             </div>
           ))}
+          {office && (
+            <button type="button" className={`nav-btn nav-more ${MORE.some(([to]) => location.pathname.startsWith(to)) ? 'on' : ''}`} onClick={() => setMore(true)} aria-haspopup="dialog">
+              <Icon name="list" /><span className="txt">More</span>
+            </button>
+          )}
         </nav>
         <div className="side-foot">
           {office && <div className="nav"><NavItem to="/report" label="Weekly report" icon="chart" /><NavItem to="/settings" label="Settings" icon="sliders" /></div>}
@@ -180,9 +192,22 @@ export function Layout() {
       </div>
       {cmd && <CommandPalette onClose={() => setCmd(false)} pages={pages} actions={actions} searchEnquiries={office} />}
       {adding && <NewEnquiryModal onClose={() => setAdding(false)} onCreated={(e) => { setAdding(false); refreshCounts(); navigate(`/enquiries/${e.id}`); }} />}
+      {more && (
+        <Modal title="More" icon="list" onClose={() => setMore(false)}>
+          <nav className="more-list" aria-label="More pages">
+            {MORE.map(([to, label, icon]) => (
+              <Link key={to} to={to} onClick={() => setMore(false)} aria-current={location.pathname.startsWith(to) ? 'page' : undefined}><Icon name={icon} />{label}<Icon name="next" className="row-go" /></Link>
+            ))}
+          </nav>
+        </Modal>
+      )}
       {keys && (
         <Modal title="Keyboard shortcuts" icon="kbd" onClose={() => setKeys(false)}>
-          <div className="keys">{KEYS.map(([l, k]) => <div key={l}><span>{l}</span><kbd>{k.replace('Ctrl', MOD)}</kbd></div>)}</div>
+          <div className="keys-switch">
+            <div><b id="single-keys-l">Single-key shortcuts</b><small>{single ? 'On. Turn off if you use a screen reader or voice control.' : `Off. ${MOD} K still opens search.`}</small></div>
+            <Switch on={single} onChange={setSingle} label="Single-key shortcuts" />
+          </div>
+          <div className={`keys ${single ? '' : 'off'}`}>{KEYS.map(([l, k]) => <div key={l}><span>{l}</span><kbd>{k.replace('Ctrl', MOD)}</kbd></div>)}</div>
         </Modal>
       )}
     </div>

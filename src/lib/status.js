@@ -12,7 +12,8 @@ export const STAGES = {
 };
 
 // Checked for colour-blind separation on the dark dashboard card.
-export const PIPE_COLOURS = { you: '#e0662c', wait: '#9aa1aa', sent: '#3987e5', won: '#1fa463' };
+// Tokens in styles.css (--pipe-*), with their own dark-theme values.
+export const PIPE_COLOURS = { you: 'var(--pipe-you)', wait: 'var(--pipe-wait)', sent: 'var(--pipe-sent)', won: 'var(--pipe-won)' };
 
 export const STATUS_LABEL = {
   needs_info: 'Needs your OK',

@@ -51,8 +51,8 @@ export default function Report() {
         <section className="card pad">
           <h2>New enquiries per day</h2>
           <div className="muted" style={{ marginTop: 4 }}>{w.enquiries ? `Busiest day: ${DAYS[top]}` : 'None this week'}</div>
-          <div className="bars">{w.days.map((c, i) => <div key={DAYS[i]} className={`bar ${i === top && c ? 'hi' : ''} ${c ? '' : 'zero'}`}><b>{c}</b><i style={{ height: `${Math.max(4, Math.round((c / max) * 130))}px` }} /></div>)}</div>
-          <div className="barl">{DAYS.map((d) => <span key={d}>{d}</span>)}</div>
+          <div className="bars" role="img" aria-label={`New enquiries per day: ${DAYS.map((d, i) => `${d} ${w.days[i]}`).join(', ')}.`}>{w.days.map((c, i) => <div key={DAYS[i]} className={`bar ${i === top && c ? 'hi' : ''} ${c ? '' : 'zero'}`}><b>{c}</b><i style={{ height: `${Math.max(4, Math.round((c / max) * 130))}px` }} /></div>)}</div>
+          <div className="barl" aria-hidden="true">{DAYS.map((d) => <span key={d}>{d}</span>)}</div>
         </section>
         <section className="card pad">
           <h2>How they came in</h2>
