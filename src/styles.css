@@ -88,9 +88,9 @@ a{color:inherit}
 .side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;z-index:30}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo-tile{width:34px;height:34px;border-radius:9px;background:var(--brand-ink);color:var(--brand);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.logo-tile svg{width:22px;height:auto}
-.wordmark{display:block;height:1em;width:auto;overflow:visible;color:var(--ink)}
+.logo-tile{width:34px;height:34px;border-radius:9px;background:var(--brand-ink);display:grid;place-items:center;flex:none;overflow:hidden}
+.logo-tile img{width:100%;height:100%;display:block;object-fit:cover}
+.wordmark{display:block;width:1em;height:1em;border-radius:22.2%;object-fit:cover}
 .wm-anvil{fill:var(--brand)}
 .brand b{display:block;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.3;color:var(--side-ink);letter-spacing:-.01em}
 .brand small{display:block;font-size:12px;color:var(--side-ink-3);line-height:1.3}
