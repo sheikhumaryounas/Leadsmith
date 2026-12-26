@@ -7,7 +7,7 @@ import { NewEnquiryModal } from './NewEnquiryModal.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
 import { Bell } from './Bell.jsx';
 import { Modal, Switch } from './ui.jsx';
-import { LogoTile, Wordmark } from './Logo.jsx';
+import { LogoTile } from './Logo.jsx';
 
 const NAV = [
   ['Work', [['/', 'Dashboard', 'grid', null, true, 'Home'], ['/today', 'Today', 'cal', 'needsYou'], ['/enquiries', 'All enquiries', 'inbox', 'enquiries', false, 'Enquiries']]],
@@ -127,7 +127,7 @@ export function Layout() {
         <div className="side-head">
           <div className="brand">
             <LogoTile />
-            <div className="brand-txt"><b>{business?.name || 'Ridgeway Fabrication'}</b><small className="brand-wm"><Wordmark /></small></div>
+            <div className="brand-txt"><b>{business?.name || 'Ridgeway Fabrication'}</b></div>
           </div>
           <button className="collapse" onClick={() => setMini(!mini)} aria-label={mini ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!mini} title={mini ? 'Expand sidebar' : 'Collapse sidebar'}>
             <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" />{mini ? <path d="m13.5 10 2 2-2 2" /> : <path d="m15.5 10-2 2 2 2" />}</svg>
