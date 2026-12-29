@@ -35,7 +35,7 @@
 /* Sign in / sign up */
 .auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
 .auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px}
-.auth-brand{margin-bottom:24px;font-size:30px}
+.auth-brand{margin-bottom:24px;font-size:34px}
 .auth h1{font-size:24px;margin:0}
 .auth .lede{margin-bottom:20px}
 .auth .form{gap:16px}
@@ -299,7 +299,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
   .main{padding-block:20px calc(96px + env(safe-area-inset-bottom,0px))}
   .topbar{height:56px}
   .crumbs .top-logo{display:block}
-  .crumbs .top-logo .logo-tile{width:30px;height:30px;border-radius:8px}
+  .crumbs .top-logo .logo-tile{width:34px;height:34px;border-radius:8px}
   .crumbs .top-logo .logo-tile svg{width:20px;height:auto}
   .crumb-biz,.crumb-sep{display:none}
   .crumbs b{font-size:15px;font-weight:600}
@@ -320,7 +320,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 .auth-side{position:relative;background:var(--nav-bg);color:var(--side-ink);overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:48px clamp(32px,5vw,72px)}
 .auth-side::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 70%);mask-image:linear-gradient(160deg,#000 10%,transparent 70%)}
 .auth-side-in{max-width:480px;display:flex;flex-direction:column;gap:28px}
-.auth-logo{font-size:32px}
+.auth-logo{font-size:36px}
 .auth-logo .wordmark{color:var(--side-ink)}
 .auth-side h2{font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-.035em;color:var(--side-ink)}
 .auth-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;color:var(--side-ink-2);font-size:14px}
@@ -347,7 +347,7 @@ svg.icon :is(path,circle,rect){vector-effect:non-scaling-stroke}
 @media (max-width:900px){
   .auth{grid-template-columns:minmax(0,1fr)}
   .auth-side{display:none}
-  .auth-card .auth-brand{display:block;font-size:28px;margin-bottom:24px}
+  .auth-card .auth-brand{display:block;font-size:32px;margin-bottom:24px}
   .auth-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);padding:28px;box-shadow:var(--shadow-md)}
 }
 

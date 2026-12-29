@@ -88,7 +88,7 @@ a{color:inherit}
 .side{width:248px;box-sizing:border-box;background:var(--nav-bg);color:var(--side-ink);position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:16px;padding:16px 12px;overflow:hidden;z-index:30}
 .side-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo-tile{width:34px;height:34px;border-radius:9px;background:var(--brand-ink);display:grid;place-items:center;flex:none;overflow:hidden}
+.logo-tile{width:40px;height:40px;border-radius:9px;background:var(--brand-ink);display:grid;place-items:center;flex:none;overflow:hidden}
 .logo-tile img{width:100%;height:100%;display:block;object-fit:cover}
 .wordmark{display:block;width:1em;height:1em;border-radius:22.2%;object-fit:cover}
 .wm-anvil{fill:var(--brand)}
